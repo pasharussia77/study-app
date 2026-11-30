@@ -1,0 +1,64 @@
+STUDYBUDDY DIAGNOSTIC REPORT
+Created: Nov 29, 2026, 11:04 PM ET
+App version: 0.25.7 – Nov 29, 2026, 10:53 PM ET
+Account: Test (testing account)
+Project: 44 – 2026-11-29
+Device: Mozilla/5.0 (Linux; Android 15; SM-G996U1 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/157.0.8103.50 Mobile Safari/537.36 StudyBuddyApp/1 | screen 384x854 | online true
+App shell: APK build 4 | last file pick: picker result -1 -> 1 first content://media/picker_get_content/0/com.android.providers.media.photopicker/media/13266 | copied 1 into app storage
+AI helper: model gpt-5.6-luna, key present: yes
+
+=== YOUR NOTES (written first so a cut-off paste cannot lose them) ===
+(none)
+
+=== PHOTO PICKER (what the phone handed to the app) ===
+10:26:02 PM: phone gave 1 file(s), app kept 1 — 13780.jpg | image/jpeg | 149987
+10:26:02 PM: sheet ev=opened photos=1
+10:26:05 PM: sheet ev=closed why=save ms=2965
+10:26:05 PM: save ev=start n=1 of=1 bytes=149987
+10:26:05 PM: save ev=error msg=That picture could not be opened.
+10:50:11 PM: phone gave 1 file(s), app kept 1 (copy failed: The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.) — 13780.jpg | image/jpeg | 149987
+10:50:11 PM: sheet ev=opened photos=1
+10:50:15 PM: sheet ev=closed why=save ms=3543
+10:50:15 PM: save ev=start n=1 of=1 bytes=149987
+10:50:15 PM: save ev=error msg=That picture could not be opened.
+11:01:44 PM: phone gave 1 file(s), app kept 1 (copied 149987) — pick_1796011304584_0.jpg | image/jpeg | 149987
+11:01:44 PM: sheet ev=opened photos=1
+11:01:46 PM: sheet ev=closed why=save ms=1455
+11:01:46 PM: save ev=start n=1 of=1 bytes=149987
+11:01:46 PM: save ev=compressed n=1 ms=155 chars=101679 way=url
+11:02:30 PM: phone gave 1 file(s), app kept 1 (copied 489178) — pick_1796011350239_0.jpg | image/jpeg | 489178
+11:02:30 PM: sheet ev=opened photos=1
+11:02:33 PM: sheet ev=closed why=save ms=2832
+11:02:33 PM: save ev=start n=1 of=1 bytes=489178
+11:02:33 PM: save ev=compressed n=1 ms=159 chars=373359 way=url
+
+=== 1. WHAT WAS ADDED ===
+Photos saved in this project now: 1
+Photo 1: mode "Read everything", handwriting: student work, status done, page graded: no, items made: 1
+   original 478 KB image/jpeg, stored as 1200x1600 (365 KB), cleaned up: paper colour 212/211/209, gains 1.16/1.16/1.17, black point 40
+   AI reading: ok, 4.2 s, tokens in/out 3353/251, 1 items (1 need a look)
+
+=== 2. THE AI'S RAW ANSWER, LATEST READING OF EACH PHOTO ===
+(2 older readings left out: earlier readings of the same photo, and readings of photos that were removed.)
+--- Photo 1 at 11:03:21 PM: Read everything, 4.2 s, tokens in/out 3353/251 ---
+{"page":{"graded":false,"score":null},"ends_with":{"section":"House of Representatives","type":"qa","last_number":null},"items":[{"type":"qa","section":"House of Representatives","number":null,"question":"When will the next census occur?","choices":null,"student_answer":null,"marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":null,"confidence":"high","note":"","needs_review":false}]}
+
+Instruction sent with each picture: mode "Read everything", 4547 characters (the full text is built into this app version).
+
+=== 3. STUDY ITEMS THE APP BUILT (from photos and typed text) ===
+Rule: the AI only reports what it sees or what is written (handwritten answers, red X marks, circles, printed keys). The app then decides each correct answer with fixed rules: printed key, then a circled choice, then a red X on a true/false (the other choice), then "no red mark = assumed correct" on a graded page, then on a page without grading the handwriting itself when the reader said it is the answer key (T = True; another word on a true/false line = False plus that correction). "Select all": the choices whose circles are filled by hand. "Put in order": the numbers written beside the events. Anything else has no answer and is flagged.
+Items: 1 (1 qa); flagged "needs a look": 1; without an answer: 1
+Legend: key = handwritten answer key, printed = printed key, assumed = no red mark on a graded page, page = answer on the page. ch = number of choices.
+--- from Photo 1 ---
+qa "When will the next census occur?" -> NONE [none] | NEEDS A LOOK | note: No answer is shown on the page.
+
+=== 4. TYPED, PASTED AND FILE TEXT (0 characters) ===
+(empty)
+Rule: one line becomes one word card only if it has a separator: " - ", " – ", " — ", a tab, " = " or ": ".
+Word cards made from this text: 0; lines skipped: 0
+
+=== 5. PROGRESS NOW ===
+Everything studyable (typed + photo items with an answer): total 0, covered 0, remaining 0, correct 0, incorrect 0
+
+=== 6. STUDY SESSIONS (most recent activity) ===
+No flashcard or quiz activity recorded yet.
