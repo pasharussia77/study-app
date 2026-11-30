@@ -1,0 +1,38 @@
+STUDYBUDDY DIAGNOSTIC REPORT
+Created: Nov 29, 2026, 8:47 PM ET
+App version: 0.25.3 – Nov 29, 2026, 8:42 PM ET
+Account: Test (testing account)
+Project: 44 – 2026-11-29
+Device: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 | screen 384x854 | online true
+AI helper: model gpt-5.6-luna, key present: yes
+
+=== YOUR NOTES (written first so a cut-off paste cannot lose them) ===
+(none)
+
+=== PHOTO PICKER (what the phone handed to the app) ===
+8:46:44 PM: phone gave 1 file(s), app kept 1 — 13780.jpg | image/jpeg | 149987
+
+=== 1. WHAT WAS ADDED ===
+Photos saved in this project now: 1
+Photo 1: mode "Read everything", handwriting: student work, status new
+   original 146 KB image/jpeg, stored as 985x1300 (99 KB), cleaned up: paper colour 255/255/255, gains 0.96/0.96/0.96, black point 1
+
+=== 2. THE AI'S RAW ANSWER, LATEST READING OF EACH PHOTO ===
+No AI readings recorded.
+
+=== 3. STUDY ITEMS THE APP BUILT (from photos and typed text) ===
+Rule: the AI only reports what it sees or what is written (handwritten answers, red X marks, circles, printed keys). The app then decides each correct answer with fixed rules: printed key, then a circled choice, then a red X on a true/false (the other choice), then "no red mark = assumed correct" on a graded page, then on a page without grading the handwriting itself when the reader said it is the answer key (T = True; another word on a true/false line = False plus that correction). "Select all": the choices whose circles are filled by hand. "Put in order": the numbers written beside the events. Anything else has no answer and is flagged.
+Items: 0 (none); flagged "needs a look": 0; without an answer: 0
+Legend: key = handwritten answer key, printed = printed key, assumed = no red mark on a graded page, page = answer on the page. ch = number of choices.
+No study items yet.
+
+=== 4. TYPED, PASTED AND FILE TEXT (0 characters) ===
+(empty)
+Rule: one line becomes one word card only if it has a separator: " - ", " – ", " — ", a tab, " = " or ": ".
+Word cards made from this text: 0; lines skipped: 0
+
+=== 5. PROGRESS NOW ===
+Everything studyable (typed + photo items with an answer): total 0, covered 0, remaining 0, correct 0, incorrect 0
+
+=== 6. STUDY SESSIONS (most recent activity) ===
+No flashcard or quiz activity recorded yet.
