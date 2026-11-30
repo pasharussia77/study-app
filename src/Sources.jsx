@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { backend } from './firebase.js';
 import { compressImage, readPhotoItems, readTextFile, readPdf } from './material.js';
 import { diagLog } from './diag.js';
+import { pickImages } from './pick.js';
 import { useOverlay } from './nav.js';
 import { Icon } from './art.jsx';
 
@@ -44,9 +45,11 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
   useOverlay(removing !== null, () => setRemoving(null));
 
   const choosePhotos = (e) => {
-    const list = [...e.target.files].filter((f) => f.type.startsWith('image/'));
+    const { list, info } = pickImages(e.target.files);
     e.target.value = '';
+    diagLog(projectId, { type: 'picker', ...info });
     if (list.length) setPending(list);
+    else setMsg({ kind: 'error', text: info.got ? 'The phone gave the app a file that is not a picture.' : 'The phone did not give the app any picture.' });
   };
 
   const savePhotos = async (ignore) => {

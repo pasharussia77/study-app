@@ -5,6 +5,7 @@ import { buildDeck } from './deck.js';
 import { missedLines } from './missed.js';
 import { shortName, niceDate } from './parse.js';
 import { diagLog, diagGet } from './diag.js';
+import { pickImages } from './pick.js';
 import { useOverlay } from './nav.js';
 import { Icon } from './art.jsx';
 import { ScreenHead, useStats, StatsStrip } from './Session.jsx';
@@ -108,7 +109,7 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
     } catch (e) { setMsg({ kind: 'error', text: e.message }); }
     setBusy('');
   };
-  const choosePhotos = (e) => { const list = [...e.target.files].filter((f) => f.type.startsWith('image/')); e.target.value = ''; if (list.length) addPhotos(list); };
+  const choosePhotos = (e) => { const { list, info } = pickImages(e.target.files); e.target.value = ''; diagLog(projectId, { type: 'picker', ...info }); if (list.length) addPhotos(list); else setMsg({ kind: 'error', text: info.got ? 'The phone gave the app a file that is not a picture.' : 'The phone did not give the app any picture.' }); };
   const addText = async (text, from = '') => {
     const pages = splitTextPages(text);
     if (!pages.length) { setMsg({ kind: 'error', text: 'There is no text to add.' }); return; }

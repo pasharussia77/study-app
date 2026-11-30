@@ -25,6 +25,8 @@ export function buildReport({ version, device, health, profile, project, text, p
   L.push(notes && notes.trim() ? notes.trim() : '(none)');
 
   const isReading = project.kind === 'reading';
+  const picks = events.filter((e) => e.type === 'picker');
+  if (picks.length) { h('PHOTO PICKER (what the phone handed to the app)'); picks.slice(-8).forEach((e) => L.push(`${time(e.t)}: phone gave ${e.got} file(s), app kept ${e.kept}${e.files && e.files.length ? ' — ' + e.files.join('; ') : ''}`)); }
   if (isReading) {
     h('READING PROJECT: pages, the AI\'s answers, blocks and questions are in the READING PROJECT part below');
   } else {
