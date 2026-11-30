@@ -17,6 +17,7 @@ export function buildReport({ version, device, health, profile, project, text, p
   L.push('Account: ' + profile.name + (profile.test ? ' (testing account)' : ''));
   L.push(`Project: ${project.name}`);
   L.push('Device: ' + device);
+  try { if (typeof window !== 'undefined' && window.StudyBuddyApp && window.StudyBuddyApp.info) L.push('App shell: ' + window.StudyBuddyApp.info()); } catch {}
   const micLine = [...events].reverse().find((e) => e.type === 'voice_heard' && e.stats && e.stats.mic);
   if (micLine) L.push('Microphone: ' + micLine.stats.mic);
   L.push('AI helper: ' + (health ? `model ${health.model}, key present: ${health.hasKey ? 'yes' : 'NO'}` : 'could not be checked'));

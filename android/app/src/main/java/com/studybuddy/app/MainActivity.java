@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     PermissionRequest pendingPerm;
     ValueCallback<Uri[]> chooserCb;
     Uri camUri;
+    String lastPick = "none yet";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -198,14 +199,34 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
-        if (req == REQ_FILE && chooserCb != null) {
+        if (req != REQ_FILE) { super.onActivityResult(req, res, data); return; }
+        ValueCallback<Uri[]> cb = chooserCb;
+        chooserCb = null;
+        if (cb == null) { lastPick = "result " + res + " but no waiting callback"; camUri = null; return; }
+        Uri[] out = null;
+        try {
             if (camUri != null) {
-                if (res == Activity.RESULT_OK) chooserCb.onReceiveValue(new Uri[]{camUri});
-                else { try { getContentResolver().delete(camUri, null, null); } catch (Exception x) { } chooserCb.onReceiveValue(null); }
-                camUri = null;
-            } else chooserCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
-            chooserCb = null;
-        } else super.onActivityResult(req, res, data);
+                if (res == Activity.RESULT_OK) out = new Uri[]{camUri};
+                else { try { getContentResolver().delete(camUri, null, null); } catch (Exception x) { } }
+                lastPick = "camera result " + res + " -> " + (out == null ? 0 : 1);
+            } else if (res == Activity.RESULT_OK && data != null) {
+                android.content.ClipData cd = data.getClipData();
+                if (cd != null && cd.getItemCount() > 0) {
+                    out = new Uri[cd.getItemCount()];
+                    for (int i = 0; i < out.length; i++) out[i] = cd.getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    out = new Uri[]{data.getData()};
+                }
+                lastPick = "picker result " + res + " -> " + (out == null ? 0 : out.length) + (out != null && out.length > 0 ? " first " + out[0] : "");
+            } else {
+                lastPick = "picker result " + res + (data == null ? " no data" : " with data, not OK");
+            }
+        } catch (Exception e) {
+            out = null;
+            lastPick = "picker error " + e;
+        }
+        camUri = null;
+        cb.onReceiveValue(out);
     }
 
     @Override
@@ -220,6 +241,12 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public String info() {
+            String build = "?";
+            try { build = String.valueOf(getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode()); } catch (Exception e) { }
+            return "APK build " + build + " | last file pick: " + lastPick;
+        }
         @JavascriptInterface
         public void saveFile(String name, String mime, String b64) {
             new Thread(() -> {
