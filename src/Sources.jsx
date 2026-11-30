@@ -40,7 +40,9 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
   useEffect(() => backend.watchFiles(code, projectId, setFiles), [code, projectId]);
   useEffect(() => backend.watchItems(code, projectId, setAllItems), [code, projectId]);
   useOverlay(rereading, () => setRereading(false));
-  useOverlay(pending !== null, () => setPending(null));
+  const openedAt = useRef(0);
+  const closeSheet = (why) => { diagLog(projectId, { type: 'sheet', ev: 'closed', why, ms: Date.now() - openedAt.current }); setPending(null); };
+  useOverlay(pending !== null, () => closeSheet('back'));
   useOverlay(viewing !== null, () => setViewing(null));
   useOverlay(removing !== null, () => setRemoving(null));
 
@@ -48,20 +50,24 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
     const { list, info } = pickImages(e.target.files);
     e.target.value = '';
     diagLog(projectId, { type: 'picker', ...info });
-    if (list.length) setPending(list);
+    if (list.length) { openedAt.current = Date.now(); diagLog(projectId, { type: 'sheet', ev: 'opened', photos: list.length }); setPending(list); }
     else setMsg({ kind: 'error', text: info.got ? 'The phone gave the app a file that is not a picture.' : 'The phone did not give the app any picture.' });
   };
 
   const savePhotos = async (ignore) => {
     const list = pending; setPending(null); setLastIgnore(ignore); setMsg(null);
+    diagLog(projectId, { type: 'sheet', ev: 'closed', why: 'save', ms: Date.now() - openedAt.current });
     try {
       for (let i = 0; i < list.length; i++) {
         setBusy(`Saving photo ${i + 1} of ${list.length}…`);
+        const t0 = Date.now();
+        diagLog(projectId, { type: 'save', ev: 'start', n: i + 1, of: list.length, bytes: list[i].size });
         const { data, width, height, enh } = await compressImage(list[i]);
+        diagLog(projectId, { type: 'save', ev: 'compressed', n: i + 1, ms: Date.now() - t0, chars: data.length });
         const id = await backend.addFile(code, projectId, { kind: 'photo', data, ignore, hand, status: 'new' });
         diagLog(projectId, { type: 'photo_added', fileId: id, ignore, hand, name: list[i].name, origBytes: list[i].size, origType: list[i].type, w: width, h: height, storedChars: data.length, enh });
       }
-    } catch (e) { setMsg({ kind: 'error', text: e.message }); }
+    } catch (e) { diagLog(projectId, { type: 'save', ev: 'error', msg: String((e && e.message) || e) }); setMsg({ kind: 'error', text: e.message }); }
     setBusy('');
   };
 
@@ -256,7 +262,7 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
       )}
 
       {pending && (
-        <div className="overlay" onClick={() => setPending(null)}>
+        <div className="overlay" onClick={() => { if (Date.now() - openedAt.current < 1000) { diagLog(projectId, { type: 'sheet', ev: 'early tap ignored' }); return; } closeSheet('tap outside'); }}>
           <div className="stats-sheet" role="dialog" aria-label="What should be read?" onClick={(e) => e.stopPropagation()}>
             <h2>What should be read?</h2>
             <p className="muted">{pending.length} photo{pending.length > 1 ? 's' : ''} selected</p>
@@ -272,7 +278,7 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
                   {k === 'none' ? 'Read everything' : k === 'handwriting' ? 'Ignore handwriting' : 'Ignore printed text'}
                 </button>
               ))}
-              <button className="link" onClick={() => setPending(null)}>Cancel</button>
+              <button className="link" onClick={() => closeSheet('cancel')}>Cancel</button>
             </div>
           </div>
         </div>
