@@ -1,0 +1,68 @@
+STUDYBUDDY DIAGNOSTIC REPORT
+Created: Nov 30, 2026, 12:15 AM ET
+App version: 0.25.7 – Nov 29, 2026, 10:53 PM ET
+Account: Test (testing account)
+Project: 44 – 2026-11-29
+Device: Mozilla/5.0 (Linux; Android 15; SM-G996U1 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/157.0.8103.50 Mobile Safari/537.36 StudyBuddyApp/1 | screen 384x854 | online true
+App shell: APK build 4 | last file pick: picker result -1 -> 1 first content://media/picker_get_content/0/com.android.providers.media.photopicker/media/13130 | copied 1 into app storage
+AI helper: model gpt-5.6-luna, key present: yes
+
+=== YOUR NOTES (written first so a cut-off paste cannot lose them) ===
+(none)
+
+=== PHOTO PICKER (what the phone handed to the app) ===
+11:51:33 PM: save ev=start n=1 of=1 bytes=4692120
+11:51:33 PM: save ev=compressed n=1 ms=295 chars=465383 way=url
+11:52:43 PM: phone gave 1 file(s), app kept 1 (copied 489178) — pick_1796014363441_0.jpg | image/jpeg | 489178
+11:52:43 PM: sheet ev=opened photos=1
+11:52:49 PM: sheet ev=closed why=save ms=6046
+11:52:49 PM: save ev=start n=1 of=1 bytes=489178
+11:52:49 PM: save ev=compressed n=1 ms=132 chars=373359 way=url
+12:12:16 AM: phone gave 1 file(s), app kept 1 (copied 489178) — pick_1796015535932_0.jpg | image/jpeg | 489178
+12:12:16 AM: sheet ev=opened photos=1
+12:12:30 AM: sheet ev=closed why=cancel ms=14580
+12:12:47 AM: phone gave 1 file(s), app kept 1 (copied 426721) — pick_1796015567521_0.jpg | image/jpeg | 426721
+12:12:47 AM: sheet ev=opened photos=1
+12:12:50 AM: sheet ev=closed why=save ms=3225
+12:12:50 AM: save ev=start n=1 of=1 bytes=426721
+12:12:50 AM: save ev=compressed n=1 ms=167 chars=327599 way=url
+12:13:39 AM: phone gave 1 file(s), app kept 1 (copied 374384) — pick_1796015619754_0.jpg | image/jpeg | 374384
+12:13:39 AM: sheet ev=opened photos=1
+12:13:42 AM: sheet ev=closed why=save ms=2357
+12:13:42 AM: save ev=start n=1 of=1 bytes=374384
+12:13:42 AM: save ev=compressed n=1 ms=147 chars=276727 way=url
+
+=== 1. WHAT WAS ADDED ===
+Photos saved in this project now: 1
+Photo 1: mode "Read everything", handwriting: student work, status done, page graded: no, items made: 2
+   original 366 KB image/jpeg, stored as 1200x1600 (270 KB), cleaned up: paper colour 198/198/196, gains 1.24/1.24/1.25, black point 50
+   AI reading: ok, 7.8 s, tokens in/out 3353/622, 2 items (0 need a look)
+
+=== 2. THE AI'S RAW ANSWER, LATEST READING OF EACH PHOTO ===
+(6 older readings left out: earlier readings of the same photo, and readings of photos that were removed.)
+--- Photo 1 at 12:13:54 AM: Read everything, 7.8 s, tokens in/out 3353/622 ---
+{"page":{"graded":false,"score":null},"ends_with":{"section":"Notes","type":"term","last_number":null},"items":[{"type":"qa","section":"Notes","number":null,"question":"What changed under the Constitution?","choices":null,"student_answer":null,"marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":"Delegates wrote a new plan. In 1787, delegates met in Philadelphia to revise the Articles. They decided to write a new Constitution. Congress gained new powers. The Constitution gave Congress the power to levy federal taxes and regulate trade among the states. The Constitution divided federal power. The new government began operating in 1789. The Constitution assigned different responsibilities to three branches.","confidence":"high","note":"The phrase \"gained new powers\" appears crossed out in the handwritten notes.","needs_review":false},{"type":"term","section":"Notes","number":null,"question":"The three branches at a glance: Legislative","choices":null,"student_answer":null,"marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":"Makes federal laws — Congress","confidence":"high","note":"","needs_review":false}]}
+
+Instruction sent with each picture: mode "Read everything", 4547 characters (the full text is built into this app version).
+
+=== 3. STUDY ITEMS THE APP BUILT (from photos and typed text) ===
+Rule: the AI only reports what it sees or what is written (handwritten answers, red X marks, circles, printed keys). The app then decides each correct answer with fixed rules: printed key, then a circled choice, then a red X on a true/false (the other choice), then "no red mark = assumed correct" on a graded page, then on a page without grading the handwriting itself when the reader said it is the answer key (T = True; another word on a true/false line = False plus that correction). "Select all": the choices whose circles are filled by hand. "Put in order": the numbers written beside the events. Anything else has no answer and is flagged.
+Items: 2 (1 qa, 1 term); flagged "needs a look": 0; without an answer: 0
+Legend: key = handwritten answer key, printed = printed key, assumed = no red mark on a graded page, page = answer on the page. ch = number of choices.
+--- from Photo 1 ---
+qa "What changed under the Constitution?" -> Delegates wrote a new plan. In 1787, delegates met in Philadelphia to revise the Articles. They decided to write a new Constitution. Congress gained new powers. The Constitution gave Congress the powe… [edited]
+term "Makes federal laws — Congress" -> The three branches at a glance: Legislative [edited]
+
+=== 4. TYPED, PASTED AND FILE TEXT (0 characters) ===
+(empty)
+Rule: one line becomes one word card only if it has a separator: " - ", " – ", " — ", a tab, " = " or ": ".
+Word cards made from this text: 0; lines skipped: 0
+
+=== 5. PROGRESS NOW ===
+Everything studyable (typed + photo items with an answer): total 2, covered 2, remaining 0, correct 2, incorrect 0
+
+=== 6. STUDY SESSIONS (most recent activity) ===
+[12:15:05 AM] START flashcards: shows word first, cards: all, shuffle off, 2 in this round
+[12:15:12 AM] flashcards (qa) | Q: "What changed under the Constitution?" | correct answer: "Delegates wrote a new plan. In 1787, delegates met in Philadelphia to revise the Articles. They decided to write a new Constitution. Congress gained new powers. The Constitution gave Congress the powe…" | RIGHT
+[12:15:14 AM] flashcards (term) | Q: "Makes federal laws — Congress" | correct answer: "The three branches at a glance: Legislative" | RIGHT
+[12:15:14 AM] ROUND DONE (flashcards): 2 right, 0 wrong
