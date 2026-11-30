@@ -23,7 +23,7 @@ async function downloadPhoto(dataUrl, name) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-export default function Sources({ code, projectId, projectName, canSave, onAppend, onReview }) {
+export default function Sources({ code, projectId, projectName, canSave = true, onAppend, onReview }) {
   const [files, setFiles] = useState([]);
   const [allItems, setAllItems] = useState([]);
   const [rereading, setRereading] = useState(false); // the "read all photos again" question

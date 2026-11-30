@@ -261,7 +261,7 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
   return (
     <section className="rd">
       <ScreenHead onBack={onBack} backLabel={`${profile.name}'s projects`} icon={<span className="head-ic"><Icon name="text" size={26} /></span>} title={shortName(p.name)} />
-      <p className="muted tiny rd-sub">Reading project{p.createdAt ? ` · ${niceDate(p.createdAt)}` : ''} · Test account only</p>
+      <p className="muted tiny rd-sub">Reading project{p.createdAt ? ` · ${niceDate(p.createdAt)}` : ''}</p>
 
       {deck.length > 0 && (
         <>
@@ -350,14 +350,14 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
         </div>
       )}
       {itemList.length > 0 && stale && withBlocks.length > 0 && <p className="muted tiny" data-testid="out-of-date">Out of date: these questions were made from earlier blocks. Tap "Make {willMake} question{willMake === 1 ? '' : 's'}" to refresh them.</p>}
-      <div className="testtools">
+      {profile?.test && <div className="testtools">
         <b><Icon name="flask" size={18} /> Testing tools</b>
         <p className="muted tiny">Creates a report of the pages, the blocks found and the questions made. Send it to Claude.</p>
         <button className="btn ghost" onClick={() => setReporting(true)}>Create diagnostic report</button>
         <b><Icon name="flask" size={18} /> Speech recognition test</b>
         <p className="muted tiny">A scripted test with the trickiest words, about 5 minutes. It ends with a report to send to Claude.</p>
         <button className="btn ghost" onClick={onSpeechTest}><Icon name="mic" />Run the speech test</button>
-      </div>
+      </div>}
       <button className="link danger" onClick={del}><Icon name="trash" size={18} />Delete project</button>
       {reporting && <ReportSheet code={code} project={p} profile={profile} text="" deck={deck} extra={readingReport(fileList, itemList, perFact, detail, diagGet(p.id))} onClose={() => setReporting(false)} />}
 

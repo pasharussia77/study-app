@@ -65,6 +65,7 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
         btn('Anna').click(); btn('New project').click()
+        pg.get_by_test_id('type-questions').click()
         pg.get_by_label('Project name').fill('Chapter 5'); btn('Create project').click()
         open_fold()
 
@@ -137,6 +138,7 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
         btn('Anna').click(); btn('New project').click()
+        pg.get_by_test_id('type-questions').click()
         pg.get_by_label('Project name').fill('Remove test'); btn('Create project').click()
         add_photo('The answer key'); add_photo('The answer key')
         pg.locator('button[aria-label="Remove photo"]').first.click()
@@ -155,6 +157,7 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
         btn('Anna').click(); btn('New project').click()
+        pg.get_by_test_id('type-questions').click()
         pg.get_by_label('Project name').fill('Page six'); btn('Create project').click()
         add_photo('The answer key', PAGE6, 2)
         ok('need a look' not in pg.locator('.okmsg').inner_text(), 'new types: nothing needs a look')
@@ -305,6 +308,7 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
         btn('Anna').click(); btn('New project').click()
+        pg.get_by_test_id('type-questions').click()
         pg.get_by_label('Project name').fill('Reread'); btn('Create project').click()
         add_photo('The answer key', PAGE, 5)
         ok(pg.locator('[data-testid=reread-all]').count() == 1, 'reread: the button shows once photos are read')
@@ -338,7 +342,7 @@ try:
         btn('Test').click()
         for d in '1308': pg.get_by_role('dialog', name='Enter the code').get_by_role('button', name=d, exact=True).click()
         btn('New project').click()
-        pg.get_by_test_id('type-questions').click()  # the Test account now chooses the kind of project first
+        pg.get_by_test_id('type-questions').click()  # every account now chooses the kind of project first
         pg.get_by_label('Project name').fill('Report'); btn('Create project').click()
         open_fold(); btn('Create diagnostic report').click()
         pg.get_by_test_id('send-report').click()
@@ -369,6 +373,7 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
         btn('Anna').click(); btn('New project').click()
+        pg.get_by_test_id('type-questions').click()
         pg.get_by_label('Project name').fill('Long'); btn('Create project').click()
         add_photo('The answer key', PAGE_LONG, 2)
         pg.set_viewport_size({'width': 384, 'height': 600})  # a short screen, so the long card has to scroll

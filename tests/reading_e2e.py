@@ -1,4 +1,4 @@
-# Browser test of Reading projects (Test account only), in the app's mock mode.
+# Browser test of Reading projects (all accounts), in the app's mock mode.
 # Run after `npm run build`:  python3 tests/reading_e2e.py [screenshot_dir]
 import base64, subprocess, sys, time, urllib.request, os
 from playwright.sync_api import sync_playwright
@@ -49,11 +49,14 @@ try:
         for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
         btn('Create family').click(); btn('Continue').click()
 
-        # A. The children's accounts are unchanged: no choice of project type.
+        # A. The children's accounts are asked the project type too, but have no testing tools.
         btn('Anna').click(); btn('New project').click()
-        ok('What kind of study material' not in text(), 'other accounts do not see the project type choice')
-        ok(pg.get_by_label('Project name').count() == 1, 'other accounts go straight to naming the project')
-        btn('Cancel').click()
+        ok('What kind of study material' in text(), 'other accounts see the project type choice')
+        pg.get_by_test_id('type-reading').click()
+        pg.get_by_label('Reading project name').fill('Kid notes'); btn('Create project').click()
+        pg.get_by_text('No pages yet.').wait_for()
+        ok('Testing tools' not in text(), 'other accounts do not see the testing tools in a reading project')
+        pg.go_back(); pg.wait_for_timeout(300)
         pg.go_back() if False else None
         btn('Family').click()
 

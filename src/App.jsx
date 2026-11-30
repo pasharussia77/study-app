@@ -101,7 +101,7 @@ export default function App() {
         onOpen={(p) => pushScreen({ screen: 'project', profile, project: p })} />
     </Shell>
   );
-  if (screen === 'project' && project.kind === 'reading' && profile.test) return (
+  if (screen === 'project' && project.kind === 'reading') return (
     <Shell>
       <ReadingProject key={project.id} code={code} projectId={project.id} profile={profile} onBack={goUp} onSpeechTest={() => pushScreen({ screen: 'speechtest', profile })}
         onStudy={(mode, deck) => pushScreen({ screen: 'study', profile, project, mode, deck })}
@@ -284,14 +284,14 @@ function Home({ code, profile, onSwitch, onOpen, onSettings, onSpeechTest }) {
   const [projects, setProjects] = useState(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
-  const [kind, setKind] = useState(null); // 'questions' or 'reading'; only the Test account is asked
+  const [kind, setKind] = useState(null); // 'questions' or 'reading'
   const [err, setErr] = useState('');
   const sheetRef = useRef(null);
   useEffect(() => { if (adding) setTimeout(() => sheetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, [adding, kind]);
   useEffect(() => backend.watchProjects(code, profile.id, (list) => setProjects(list.sort((a, b) => b.createdAt - a.createdAt)), () => setErr('Could not load projects.')), [code, profile.id]);
   const add = async () => {
     const full = datedName(name);
-    const k = profile.test && kind === 'reading' ? 'reading' : 'questions';
+    const k = kind === 'reading' ? 'reading' : 'questions';
     setName(''); setAdding(false); setKind(null);
     try { const id = await backend.createProject(code, profile.id, full, k); onOpen({ id, name: full, kind: k }); }
     catch { setErr('Could not create the project. Try again.'); }
@@ -330,7 +330,7 @@ function Home({ code, profile, onSwitch, onOpen, onSettings, onSpeechTest }) {
           </li>
         ))}
       </ul>
-      {adding && profile.test && !kind ? (
+      {adding && !kind ? (
         <div className="sheet" data-testid="type-choice" ref={sheetRef}>
           <p className="label">What kind of study material do you have?</p>
           <div className="rd-types">
@@ -456,7 +456,7 @@ function Project({ code, projectId, profile, onBack, onStudy, onReview }) {
         <Icon name="down" className="chev" />
       </button>
       <div id="material-body" className="fold-body" hidden={!open}>
-        <Sources code={code} projectId={projectId} projectName={p.name} canSave={!!profile?.test} onAppend={append} onReview={onReview} />
+        <Sources code={code} projectId={projectId} projectName={p.name} canSave onAppend={append} onReview={onReview} />
         {itemList.length > 0 && (
           <button className="btn ghost" onClick={onReview}>
             <Icon name="list" />Review study items ({itemList.length}){flagged > 0 ? ` · ${flagged} need a look` : ''}
