@@ -1,0 +1,34 @@
+STUDYBUDDY DIAGNOSTIC REPORT
+Created: Nov 29, 2026, 8:14 PM ET
+App version: 0.25.2 – Nov 23, 2026, 4:22 PM ET
+Account: Test (testing account)
+Project: 44 – 2026-11-29
+Device: Mozilla/5.0 (Linux; Android 15; SM-G996U1 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/157.0.8103.50 Mobile Safari/537.36 StudyBuddyApp/1 | screen 384x854 | online true
+AI helper: model gpt-5.6-luna, key present: yes
+
+=== YOUR NOTES (written first so a cut-off paste cannot lose them) ===
+(none)
+
+=== 1. WHAT WAS ADDED ===
+Photos saved in this project now: 0
+No photos or files were added (text may have been typed or pasted).
+
+=== 2. THE AI'S RAW ANSWER, LATEST READING OF EACH PHOTO ===
+No AI readings recorded.
+
+=== 3. STUDY ITEMS THE APP BUILT (from photos and typed text) ===
+Rule: the AI only reports what it sees or what is written (handwritten answers, red X marks, circles, printed keys). The app then decides each correct answer with fixed rules: printed key, then a circled choice, then a red X on a true/false (the other choice), then "no red mark = assumed correct" on a graded page, then on a page without grading the handwriting itself when the reader said it is the answer key (T = True; another word on a true/false line = False plus that correction). "Select all": the choices whose circles are filled by hand. "Put in order": the numbers written beside the events. Anything else has no answer and is flagged.
+Items: 0 (none); flagged "needs a look": 0; without an answer: 0
+Legend: key = handwritten answer key, printed = printed key, assumed = no red mark on a graded page, page = answer on the page. ch = number of choices.
+No study items yet.
+
+=== 4. TYPED, PASTED AND FILE TEXT (0 characters) ===
+(empty)
+Rule: one line becomes one word card only if it has a separator: " - ", " – ", " — ", a tab, " = " or ": ".
+Word cards made from this text: 0; lines skipped: 0
+
+=== 5. PROGRESS NOW ===
+Everything studyable (typed + photo items with an answer): total 0, covered 0, remaining 0, correct 0, incorrect 0
+
+=== 6. STUDY SESSIONS (most recent activity) ===
+No flashcard or quiz activity recorded yet.
