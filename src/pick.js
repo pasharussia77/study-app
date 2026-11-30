@@ -6,3 +6,16 @@ export function pickImages(files) {
   const info = { got: all.length, kept: list.length, files: all.slice(0, 6).map((f) => `${f.name || '?'} | ${f.type || 'no type'} | ${f.size}`) };
   return { list, info };
 }
+
+// Copies each picked file into memory at once. In the Android app the phone hands over a link that can stop working a few seconds later.
+export async function copyNow(list) {
+  const out = []; const notes = [];
+  for (const f of list) {
+    try {
+      const buf = await f.arrayBuffer();
+      out.push(new File([buf], f.name || 'photo.jpg', { type: f.type || 'image/jpeg' }));
+      notes.push('copied ' + buf.byteLength);
+    } catch (e) { out.push(f); notes.push('copy failed: ' + String((e && e.message) || e)); }
+  }
+  return { list: out, notes };
+}

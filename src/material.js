@@ -3,14 +3,31 @@ import { enhanceCanvas } from './enhance.js';
 
 const MAX_DATA_CHARS = 850000; // Firestore documents must stay under 1 MiB
 
-export function fileToImage(file) {
+function viaUrl(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That picture could not be opened.')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('url')); };
     img.src = url;
   });
+}
+function viaReader(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('reader'));
+    r.onload = () => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error('reader image')); img.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+export let lastLoadWay = '';
+export async function fileToImage(file) {
+  const ways = [['url', viaUrl], ['reader', viaReader], ['bitmap', (f) => createImageBitmap(f)]];
+  for (const [name, fn] of ways) {
+    try { const img = await fn(file); lastLoadWay = name; return img; } catch { /* try the next way */ }
+  }
+  lastLoadWay = 'none';
+  throw new Error('That picture could not be opened.');
 }
 
 // Shrinks a photo so it fits in the database: longest side 1600 px, JPEG.

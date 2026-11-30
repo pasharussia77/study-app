@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { backend } from './firebase.js';
-import { compressImage, readPhotoItems, readTextFile, readPdf } from './material.js';
+import { compressImage, readPhotoItems, readTextFile, readPdf, lastLoadWay } from './material.js';
 import { diagLog } from './diag.js';
-import { pickImages } from './pick.js';
+import { pickImages, copyNow } from './pick.js';
 import { useOverlay } from './nav.js';
 import { Icon } from './art.jsx';
 
@@ -46,10 +46,12 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
   useOverlay(viewing !== null, () => setViewing(null));
   useOverlay(removing !== null, () => setRemoving(null));
 
-  const choosePhotos = (e) => {
-    const { list, info } = pickImages(e.target.files);
+  const choosePhotos = async (e) => {
+    const picked = pickImages(e.target.files);
+    const { info } = picked;
+    const { list, notes } = await copyNow(picked.list);
     e.target.value = '';
-    diagLog(projectId, { type: 'picker', ...info });
+    diagLog(projectId, { type: 'picker', ...info, copy: notes.join(', ') });
     if (list.length) { openedAt.current = Date.now(); diagLog(projectId, { type: 'sheet', ev: 'opened', photos: list.length }); setPending(list); }
     else setMsg({ kind: 'error', text: info.got ? 'The phone gave the app a file that is not a picture.' : 'The phone did not give the app any picture.' });
   };
@@ -63,7 +65,7 @@ export default function Sources({ code, projectId, projectName, canSave, onAppen
         const t0 = Date.now();
         diagLog(projectId, { type: 'save', ev: 'start', n: i + 1, of: list.length, bytes: list[i].size });
         const { data, width, height, enh } = await compressImage(list[i]);
-        diagLog(projectId, { type: 'save', ev: 'compressed', n: i + 1, ms: Date.now() - t0, chars: data.length });
+        diagLog(projectId, { type: 'save', ev: 'compressed', n: i + 1, ms: Date.now() - t0, chars: data.length, way: lastLoadWay });
         const id = await backend.addFile(code, projectId, { kind: 'photo', data, ignore, hand, status: 'new' });
         diagLog(projectId, { type: 'photo_added', fileId: id, ignore, hand, name: list[i].name, origBytes: list[i].size, origType: list[i].type, w: width, h: height, storedChars: data.length, enh });
       }

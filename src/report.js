@@ -27,7 +27,7 @@ export function buildReport({ version, device, health, profile, project, text, p
 
   const isReading = project.kind === 'reading';
   const picks = events.filter((e) => ['picker', 'sheet', 'save'].includes(e.type));
-  if (picks.length) { h('PHOTO PICKER (what the phone handed to the app)'); picks.slice(-20).forEach((e) => L.push(e.type === 'picker' ? `${time(e.t)}: phone gave ${e.got} file(s), app kept ${e.kept}${e.files && e.files.length ? ' — ' + e.files.join('; ') : ''}` : `${time(e.t)}: ${e.type} ${Object.entries(e).filter(([k]) => !['t', 'type'].includes(k)).map(([k, v]) => k + '=' + v).join(' ')}`)); }
+  if (picks.length) { h('PHOTO PICKER (what the phone handed to the app)'); picks.slice(-20).forEach((e) => L.push(e.type === 'picker' ? `${time(e.t)}: phone gave ${e.got} file(s), app kept ${e.kept}${e.copy ? ' (' + e.copy + ')' : ''}${e.files && e.files.length ? ' — ' + e.files.join('; ') : ''}` : `${time(e.t)}: ${e.type} ${Object.entries(e).filter(([k]) => !['t', 'type'].includes(k)).map(([k, v]) => k + '=' + v).join(' ')}`)); }
   if (isReading) {
     h('READING PROJECT: pages, the AI\'s answers, blocks and questions are in the READING PROJECT part below');
   } else {
