@@ -14,6 +14,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -30,6 +31,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
@@ -226,7 +230,37 @@ public class MainActivity extends Activity {
             lastPick = "picker error " + e;
         }
         camUri = null;
-        cb.onReceiveValue(out);
+        final Uri[] src = out;
+        if (src == null || src.length == 0) { cb.onReceiveValue(src); return; }
+        // Copy each picked file into the app's own storage now, while this app still has permission to read it.
+        new Thread(() -> {
+            Uri[] done = new Uri[src.length];
+            String note;
+            try {
+                File dir = new File(getCacheDir(), "picks");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File o : old) o.delete();
+                for (int i = 0; i < src.length; i++) {
+                    String ext = "bin";
+                    String mt = getContentResolver().getType(src[i]);
+                    if (mt != null) { String e = MimeTypeMap.getSingleton().getExtensionFromMimeType(mt); if (e != null) ext = e; }
+                    File f = new File(dir, "pick_" + System.currentTimeMillis() + "_" + i + "." + ext);
+                    try (InputStream in = getContentResolver().openInputStream(src[i]); OutputStream o = new FileOutputStream(f)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                    }
+                    done[i] = Uri.fromFile(f);
+                }
+                note = " | copied " + src.length + " into app storage";
+            } catch (Exception e) {
+                done = src;
+                note = " | copy failed " + e;
+            }
+            final Uri[] result = done;
+            lastPick += note;
+            runOnUiThread(() -> cb.onReceiveValue(result));
+        }).start();
     }
 
     @Override
