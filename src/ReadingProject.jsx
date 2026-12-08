@@ -11,6 +11,7 @@ import { Icon } from './art.jsx';
 import { ScreenHead, useStats, StatsStrip } from './Session.jsx';
 import { TileArt } from './art.jsx';
 import ReportSheet from './Report.jsx';
+import SendSheet from './Send.jsx';
 import BlockMap, { blockColor } from './BlockMap.jsx';
 import {
   blockAreas,
@@ -67,6 +68,7 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
   const [paste, setPaste] = useState('');
   const [blocksOpen, setBlocksOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [sending, setSending] = useState(false);
   const cam = useRef(null), gallery = useRef(null), doc = useRef(null);
 
   useEffect(() => { backend.getProject(code, projectId).then(setP); }, [code, projectId]);
@@ -76,6 +78,7 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
   useOverlay(pasting, () => setPasting(false));
   useOverlay(blocksOpen, () => setBlocksOpen(false));
   useOverlay(reporting, () => setReporting(false));
+  useOverlay(sending, () => setSending(false));
 
   const fileList = files || [], itemList = items || [];
   const { deck } = useMemo(() => buildDeck([], itemList, fileList), [items, files]); // eslint-disable-line
@@ -358,7 +361,9 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
         <p className="muted tiny">A scripted test with the trickiest words, about 5 minutes. It ends with a report to send to Claude.</p>
         <button className="btn ghost" onClick={onSpeechTest}><Icon name="mic" />Run the speech test</button>
       </div>}
+      {profile?.test && <button className="btn ghost" onClick={() => setSending(true)} data-testid="send-open"><Icon name="plus" />Send a copy to…</button>}
       <button className="link danger" onClick={del}><Icon name="trash" size={18} />Delete project</button>
+      {sending && <SendSheet code={code} projectId={projectId} onClose={() => setSending(false)} />}
       {reporting && <ReportSheet code={code} project={p} profile={profile} text="" deck={deck} extra={readingReport(fileList, itemList, perFact, detail, diagGet(p.id))} onClose={() => setReporting(false)} />}
 
       {pasting && (

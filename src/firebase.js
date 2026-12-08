@@ -92,6 +92,23 @@ function createFirebaseBackend() {
       } catch {}
       await deleteDoc(doc(db, 'families', code, 'projects', id));
     },
+    async copyProject(code, fromId, toProfileId) {
+      await signedIn();
+      const src = await getDoc(doc(db, 'families', code, 'projects', fromId));
+      if (!src.exists()) throw new Error('missing');
+      const { profileId, createdAt, updatedAt, ...data } = src.data(); // eslint-disable-line no-unused-vars
+      const ref = await addDoc(projects(code), { ...data, profileId: toProfileId, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      // Same ids as the originals, so items keep pointing at their pages. Progress (stats) is not copied.
+      for (const sub of ['files', 'items']) {
+        const snap = await getDocs(collection(db, 'families', code, 'projects', fromId, sub));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const batch = writeBatch(db);
+          snap.docs.slice(i, i + 400).forEach((d) => batch.set(doc(db, 'families', code, 'projects', ref.id, sub, d.id), d.data()));
+          await batch.commit();
+        }
+      }
+      return ref.id;
+    },
     async idToken() { const u = await signedIn(); return u.getIdToken(); },
     watchItems(code, pid, cb) {
       let unsub = () => {};
@@ -199,6 +216,14 @@ function createMockBackend() {
     async getProject(code, id) { return projs[id] ? { ...projs[id] } : null; },
     async saveProjectText(code, id, text) { projs[id].text = text; notify(); },
     async deleteProject(code, id) { delete projs[id]; delete filesStore[id]; delete itemsStore[id]; notify(); },
+    async copyProject(code, fromId, toProfileId) {
+      const id = 'p' + (++n);
+      const { profileId, createdAt, ...rest } = JSON.parse(JSON.stringify(projs[fromId])); // eslint-disable-line no-unused-vars
+      projs[id] = { ...rest, id, profileId: toProfileId, createdAt: Date.now() };
+      filesStore[id] = JSON.parse(JSON.stringify(filesStore[fromId] || {}));
+      itemsStore[id] = JSON.parse(JSON.stringify(itemsStore[fromId] || {}));
+      notify(); return id;
+    },
     async idToken() { return 'mock-token'; },
     watchItems(code, pid, cb) {
       const run = () => cb(Object.values(itemsStore[pid] || {}).map((x) => ({ ...x })));

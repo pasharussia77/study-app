@@ -61,9 +61,9 @@ try:
         btn('Family').click()
 
         # B. Test account
-        btn('Family settings').click(); btn('Add a testing account').click()
+        btn('Family settings').click(); btn('Add an admin account').click()
         pg.go_back(); pg.wait_for_timeout(300)
-        btn('Test').click()
+        btn('Admin').click()
         for d in '1308': btn(d, True).click()
         btn('New project').click()
         pg.get_by_test_id('type-choice').wait_for()

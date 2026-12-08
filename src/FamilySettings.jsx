@@ -45,9 +45,9 @@ export default function FamilySettings({ code, family, version, onCreate, onJoin
 
       {!hasTest && (
         <div className="card">
-          <div className="card-head"><b>Testing account</b></div>
-          <p className="muted">An extra account for trying things out. It is locked with a code.</p>
-          <button className="btn ghost" onClick={onAddTest}><Icon name="flask" />Add a testing account</button>
+          <div className="card-head"><b>Admin account</b></div>
+          <p className="muted">The teacher account. It makes study material and sends it to the other accounts. It is locked with a code.</p>
+          <button className="btn ghost" onClick={onAddTest}><Icon name="flask" />Add an admin account</button>
         </div>
       )}
 

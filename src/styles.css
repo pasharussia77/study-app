@@ -828,3 +828,5 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 
 /* 0.25.2: block map: highlight only, the active block is also circled with a very thin line */
 .rd-area, .rd-area.on { border-width: 0.5px; box-shadow: none; }
+.send-list { display: flex; flex-direction: column; gap: 8px; }
+.send-pick { justify-content: flex-start; gap: 12px; text-align: left; }

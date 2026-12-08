@@ -16,6 +16,7 @@ import Settings from './Settings.jsx';
 import Worn from './Worn.jsx';
 import FamilySettings from './FamilySettings.jsx';
 import PinSheet from './Pin.jsx';
+import SendSheet from './Send.jsx';
 import { applyTheme, cleanTheme, DEFAULT_THEME } from './theme.js';
 import TextItems, { textHash } from './TextItems.jsx';
 import { useStats, StatsStrip } from './Session.jsx';
@@ -33,7 +34,8 @@ const store = {
 export default function App() {
   const [view, setView] = useState({ screen: 'loading' });
   const [code, setCode] = useState(store.get('familyCode'));
-  const [family, setFamily] = useState(store.get('family'));
+  const [family, setFamilyRaw] = useState(store.get('family'));
+  const setFamily = (f) => setFamilyRaw(f && f.profiles ? { ...f, profiles: f.profiles.map((p) => (p.test ? { ...p, name: 'Admin' } : p)) } : f);
   useEffect(() => { // pull-to-refresh only on the account list and family screens, never inside an account
     document.documentElement.classList.toggle('in-account', !['loading', 'welcome', 'create', 'join', 'profiles', 'family'].includes(view.screen));
   }, [view.screen]);
@@ -82,7 +84,7 @@ export default function App() {
   };
   const addTest = async () => {
     if (family.profiles.some((p) => p.id === 'test')) return;
-    const next = { profiles: [...family.profiles, { id: 'test', name: 'Test', color: '#F59E0B', test: true }] };
+    const next = { profiles: [...family.profiles, { id: 'test', name: 'Admin', color: '#F59E0B', test: true }] };
     setFamily(next); store.set('family', next);
     try { await backend.setProfiles(code, next.profiles); } catch {}
   };
@@ -249,7 +251,7 @@ function JoinFamily({ onBack, onDone }) {
 /* ---------- Profiles and projects ---------- */
 
 function Profiles({ family, onPick, onSettings }) {
-  const [pinFor, setPinFor] = useState(null); // the testing account asks for its code first
+  const [pinFor, setPinFor] = useState(null); // the admin account asks for its code first
   const lastId = store.get('profileId'); // the person who studied last on this phone
   const choose = (p) => (p.test ? setPinFor(p) : onPick(p));
   return (
@@ -268,7 +270,7 @@ function Profiles({ family, onPick, onSettings }) {
             {p.id === lastId && <span className="tick" aria-hidden="true"><Icon name="check" size={16} /></span>}
             <Avatar kind={avatarKind(p, i)} size={78} />
             <span className="tile-name">{p.name}</span>
-            {p.test && <span className="tag"><Icon name="lock" size={12} /> Testing</span>}
+            {p.test && <span className="tag"><Icon name="lock" size={12} /> Locked</span>}
           </button>
         ))}
       </div>
@@ -366,6 +368,7 @@ function Project({ code, projectId, profile, onBack, onStudy, onReview }) {
   const [text, setText] = useState('');
   const [state, setState] = useState('saved');
   const [reporting, setReporting] = useState(false);
+  const [sending, setSending] = useState(false);
   const [userOpen, setUserOpen] = useState(null); // null = not decided yet
   const timer = useRef(null);
   const latest = useRef('');
@@ -389,6 +392,7 @@ function Project({ code, projectId, profile, onBack, onStudy, onReview }) {
   useEffect(() => backend.watchItems(code, projectId, setItems), [code, projectId]);
   useEffect(() => backend.watchFiles(code, projectId, setFiles), [code, projectId]);
   useOverlay(reporting, () => setReporting(false));
+  useOverlay(sending, () => setSending(false));
   const itemList = items || [], fileList = files || [];
   const { deck, notReady } = useMemo(() => buildDeck(cards, itemList, fileList), [cards, items, files]); // eslint-disable-line
   const flagged = itemList.filter((i) => i.flagged).length;
@@ -480,9 +484,11 @@ function Project({ code, projectId, profile, onBack, onStudy, onReview }) {
             <button className="btn ghost" onClick={() => pushScreen({ screen: 'speechtest', profile })}><Icon name="mic" />Run the speech test</button>
           </div>
         )}
+        {profile?.test && <button className="btn ghost" onClick={() => setSending(true)} data-testid="send-open"><Icon name="plus" />Send a copy to…</button>}
         <button className="link danger" onClick={del}><Icon name="trash" size={18} />Delete project</button>
       </div>
       {reporting && <ReportSheet code={code} project={p} profile={profile} text={text} deck={deck} onClose={() => setReporting(false)} />}
+      {sending && <SendSheet code={code} projectId={projectId} onClose={() => setSending(false)} />}
     </section>
   );
 }
