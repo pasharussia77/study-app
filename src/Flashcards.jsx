@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Marked from './Marked.jsx';
 import { backend } from './firebase.js';
 import { shuffle } from './parse.js';
 import { defaultPick, queueFor } from './stats.js';
@@ -84,7 +85,7 @@ export default function Flashcards({ cards, code, projectId, onExit }) {
           {contextFor(deck[i]) && <span className="card-ctx" data-testid="card-ctx">{contextFor(deck[i])}</span>}
           <FitBody key={'f' + deck[i].key + i} hasList={!!f.extra} dep={i}>
             {num && <span className="card-num" data-testid="card-num">{num}</span>}
-            <b>{frontText}</b>
+            <b><Marked text={frontText} phrase={deck[i].underlined} /></b>
             {f.extra && <ul className="face-choices">{f.extra.map((x) => <li key={x}>{x}</li>)}</ul>}
           </FitBody>
         </span>

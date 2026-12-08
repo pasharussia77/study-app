@@ -837,3 +837,4 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .class-date { font: inherit; padding: 8px 10px; border-radius: 14px; border: 1.5px solid rgba(0, 0, 0, .12); background: #fff; max-width: 100%; }
 .class-qr { width: 200px; max-width: 70%; margin: 0 auto; background: #fff; padding: 6px; border-radius: 12px; }
 .class-qr svg { width: 100%; height: auto; display: block; }
+.under { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .14em; }

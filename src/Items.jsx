@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import Marked from './Marked.jsx';
 import { backend } from './firebase.js';
 import { TYPE_LABEL, crossCheck, reapplyItem, duplicateGroups, fixNumbers } from './items.js';
 import { inPageOrder } from './deck.js';
@@ -175,7 +176,7 @@ export default function Items({ code, projectId }) {
                     <span className={'ttype t-' + it.type}>{TYPE_LABEL[it.type]}</span>
                     <span className="src">{SOURCE_LABEL[it.source] || it.source}</span>
                   </div>
-                  <p className="item-q">{it.question}</p>
+                  <p className="item-q"><Marked text={it.question} phrase={it.type === 'tf' ? it.underlined : ''} /></p>
                   {it.choices && it.choices.length > 0 && it.type !== 'order' && (
                     <ul className="ichoices">
                       {it.choices.map((c) => {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Marked from './Marked.jsx';
 import { backend } from './firebase.js';
 import { shuffle } from './parse.js';
 import { defaultPick, queueFor, normalize } from './stats.js';
@@ -333,7 +334,7 @@ export default function Voice({ cards, code, projectId, onExit }) {
         {contextFor(c) && <span className="card-ctx" data-testid="card-ctx">{contextFor(c)}</span>}
         <FitBody key={'q' + c.key + i} hasList={!!qd.choices} dep={i}>
           {numberParts(c, qd.shown)[0] && <span className="card-num" data-testid="card-num">{numberParts(c, qd.shown)[0]}</span>}
-          <b data-testid="question">{numberParts(c, qd.shown)[1]}</b>
+          <b data-testid="question"><Marked text={numberParts(c, qd.shown)[1]} phrase={c.underlined} /></b>
           {qd.choices && <ul className="face-choices qchoices">{qd.choices.map((t, k) => <li key={k}>{String.fromCharCode(65 + k)}. {t}</li>)}</ul>}
         </FitBody>
       </div>

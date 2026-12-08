@@ -18,6 +18,15 @@ export function contextFor(c) {
   return ctx;
 }
 
+// Splits a statement into pieces, marking the underlined phrase (the first place it appears). Used to draw true/false statements the way the page printed them.
+export function markParts(text, phrase) {
+  const t = String(text == null ? '' : text), p = String(phrase || '').trim();
+  if (!p) return [{ t, u: false }];
+  const at = t.toLowerCase().indexOf(p.toLowerCase());
+  if (at < 0) return [{ t, u: false }];
+  return [{ t: t.slice(0, at), u: false }, { t: t.slice(at, at + p.length), u: true }, { t: t.slice(at + p.length), u: false }].filter((x) => x.t);
+}
+
 export function numberParts(c, shown) {
   const prefix = c && c.number != null && c.number !== '' ? `${c.number}.\u00A0` : null;
   return prefix && String(shown).startsWith(prefix) ? [`${c.number}.`, String(shown).slice(prefix.length)] : [null, shown];
@@ -45,7 +54,7 @@ export function buildDeck(textCards, items, files = []) {
     if (it.off) continue; // unticked in the review: kept in the list, left out of study
     if (!it.answer || !it.question) { notReady++; continue; }
     const key = 'i' + cardKey({ term: it.id, definition: it.answer });
-    const base = { key, type: it.type, prompt: it.question, answer: it.answer, itemId: it.id, group: it.blockId ? it.fileId + ':' + it.blockId : '', number: it.number, section: it.section, context: it.context || '', correction: it.type === 'tf' && it.correction ? it.correction : '' };
+    const base = { key, type: it.type, prompt: it.question, answer: it.answer, itemId: it.id, group: it.blockId ? it.fileId + ':' + it.blockId : '', number: it.number, section: it.section, context: it.context || '', correction: it.type === 'tf' && it.correction ? it.correction : '', underlined: it.type === 'tf' && it.underlined ? it.underlined : '' };
     if (it.type === 'term') deck.push({ ...base, term: it.question, definition: it.answer });
     else if (it.type === 'qa') deck.push(base);
     else if (it.type === 'multi' || it.type === 'order') {

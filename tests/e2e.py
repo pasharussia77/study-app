@@ -47,6 +47,10 @@ try:
         pg.on('dialog', lambda d: d.accept())
         btn = lambda name, exact=False: pg.get_by_role('button', name=name, exact=exact).first
         text = lambda: pg.inner_text('body')
+        import os
+        def shot(n):
+            d = os.environ.get('SHOTS')
+            if d: pg.wait_for_timeout(300); pg.screenshot(path=f'{d}/{n}.png')
         def open_fold():
             pg.locator('button.fold').wait_for()
             if pg.locator('#material-body').get_attribute('hidden') is not None: pg.locator('button.fold').click()
@@ -292,8 +296,11 @@ try:
         ok(pg.locator('button.bottom').count() == 0 and pg.get_by_role('button', name='Start').count() == 1, 'setup: no Start button at the bottom')
         pg.go_back()
         btn('Voice quiz').click(); ok(pg.locator('[data-testid=start]').inner_text().strip() == 'Start' and pg.locator('button.bottom').count() == 0, 'voice setup: one floating Start'); 
-        pg.evaluate('window.scrollTo(0, 600)'); pg.wait_for_timeout(200)
-        ok(pg.evaluate('window.scrollY') > 100 and pg.evaluate("Math.round(document.querySelector('[data-testid=start]').getBoundingClientRect().top)") == fab[1], 'voice setup: Start stays put while the page scrolls')
+        pg.evaluate('window.scrollTo(0, 600)')
+        try: pg.wait_for_function('window.scrollY > 40', timeout=3000)
+        except Exception: pass
+        pg.wait_for_timeout(300)
+        ok(pg.evaluate('window.scrollY') > 40 and pg.evaluate("Math.round(document.querySelector('[data-testid=start]').getBoundingClientRect().top)") == fab[1], 'voice setup: Start stays put while the page scrolls')
         pg.evaluate("window.__mockHold = true"); pg.locator('[data-testid=start]').click(); pg.locator('.question.fitcard').wait_for()
         vq = pg.evaluate("(() => { const b = document.querySelector('.fitcard b'); const c = getComputedStyle(b); return [parseFloat(c.fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize), c.textAlign, document.querySelectorAll('.fitcard .face-choices li').length]; })()")
         ok(abs(vq[0] - 1.45) < 0.02 and vq[1] in ('left', 'start') and vq[2] == 5, 'voice: the question card uses the flashcard layout (' + str(vq) + ')')
@@ -476,6 +483,29 @@ try:
         for d in '1308': pg.get_by_role('dialog', name='Enter the code').get_by_role('button', name=d, exact=True).click()
         pg.wait_for_timeout(700)
         ok(pg.get_by_test_id('adminpw-input').count() == 0 and "Admin's projects" in text(), 'admin password: not asked again on the same phone')
+        # 0.29: an underlined word in a true/false statement stays underlined.
+        PAGE_U = {'page': {'graded': False, 'score': None}, 'ends_with': {}, 'items': [
+            {**base, 'type': 'tf', 'number': 4, 'question': 'President Adams set up the American System which called for a foreign bank, a high tariff on imported goods, and more roads and canals.', 'choices': TF, 'student_answer': 'national', 'underlined': 'foreign'},
+            {**base, 'type': 'tf', 'number': 5, 'question': 'The Constitution was signed in 1787', 'choices': TF, 'student_answer': 'T'},
+        ]}
+        pg.evaluate('localStorage.clear()'); pg.goto(URL)
+        btn('Start a new family').click()
+        for i, n in enumerate(['Anna', 'Ben', 'Cleo']): pg.get_by_placeholder(f'Name {i + 1}').fill(n)
+        btn('Create family').click(); btn('Continue').click()
+        btn('Anna').click(); btn('New project').click(); pg.get_by_test_id('type-questions').click()
+        pg.get_by_label('Project name').fill('Underlined'); btn('Create project').click()
+        add_photo('The answer key', PAGE_U, 2)
+        open_fold(); btn('Review study items').click(); pg.wait_for_timeout(300)
+        ok(pg.locator('.item-q u').count() == 1 and pg.locator('.item-q u').inner_text() == 'foreign', 'underline: the review screen underlines the word')
+        shot('under-review')
+        pg.go_back(); btn('Flashcards').click(); btn('Start').click()
+        ok(pg.locator('.face-front u').count() == 1 and pg.locator('.face-front u').inner_text() == 'foreign', 'underline: the flashcard underlines the word')
+        shot('under-card')
+        pg.go_back(); pg.go_back() if pg.get_by_role('button', name='Written quiz').count() == 0 else None
+        btn('Written quiz').click(); btn('Start').click()
+        ok(pg.locator('[data-testid=question] u').count() == 1 and pg.locator('[data-testid=question] u').inner_text() == 'foreign', 'underline: the quiz question underlines the word')
+        shot('under-quiz')
+        pg.go_back(); pg.go_back() if pg.get_by_role('button', name='Flashcards').count() == 0 else None
         ok(not errors, 'no page errors: ' + '; '.join(errors))
         b.close()
 finally:

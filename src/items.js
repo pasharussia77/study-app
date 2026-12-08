@@ -43,6 +43,7 @@ For every item record only what you SEE, do not work out correct answers yoursel
 - order_numbers: for "order" only, the number written by hand beside each event, as a list with one entry per choice in the same top-to-bottom order as "choices" (for example [1,4,2,5,3] means the first printed event happened first and the second printed event happened fourth). Use null for an event with no number, and null for other types.
 - printed_answer: the correct answer if an answer key is printed on the page, or null.
 - answer_text: for "term" and "qa", the definition or answer shown on the page, or null.
+- underlined: for "tf" items only. The word or words of the statement that are PRINTED with an underline (as when the instructions say to correct the underlined word(s)), copied exactly as printed. Use null if no part of the statement is underlined, and null for other types. Do not use handwriting or red marks for this.
 - confidence: "high", "medium" or "low" for how well you could read this item.
 - note: a short note if anything is unclear (cut off, smudged, ambiguous mark), else "".
 - needs_review: true ONLY if a person should double-check this item, for example the writing is smudged or cut off, you are unsure what the student wrote, or a red mark is ambiguous. A clear red X, a clear circle, or a clearly readable item is NOT a reason: use false.
@@ -50,7 +51,7 @@ For every item record only what you SEE, do not work out correct answers yoursel
 Also record for the page: graded (true if any teacher grading such as red marks or a score is visible), score (like "12/15" or null), and ends_with (the section, type and last question number the page ends with).
 
 JSON shape:
-{"page":{"graded":true,"score":"12/15"},"ends_with":{"section":"Multiple Choice","type":"mc","last_number":7},"items":[{"type":"mc","section":"Multiple Choice","number":1,"question":"...","choices":[{"label":"A","text":"..."}],"student_answer":"B","marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":null,"confidence":"high","note":"","needs_review":false}]}`;
+{"page":{"graded":true,"score":"12/15"},"ends_with":{"section":"Multiple Choice","type":"mc","last_number":7},"items":[{"type":"mc","section":"Multiple Choice","number":1,"question":"...","choices":[{"label":"A","text":"..."}],"student_answer":"B","marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":null,"underlined":null,"confidence":"high","note":"","needs_review":false}]}`;
 }
 
 export function buildTextPrompt(ctx = null) {
@@ -159,6 +160,12 @@ const REASONS = [
   'The handwritten answer does not match any choice.'
 ];
 
+// The underlined part of a true/false statement, kept only if it really is in the statement (so it can be drawn there).
+export function underlinedIn(phrase, statement) {
+  const p = str(phrase).replace(/^[_"\u201c\u201d]+|[_"\u201c\u201d]+$/g, '').trim();
+  return p && statement.toLowerCase().includes(p.toLowerCase()) ? p : '';
+}
+
 // Fixed rules that decide the correct answer from what the AI observed.
 export function resolveItem(raw, page = {}, index = 0) {
   let choices = (Array.isArray(raw.choices) ? raw.choices : []).map((c, i) => ({
@@ -179,7 +186,8 @@ export function resolveItem(raw, page = {}, index = 0) {
     type, section: str(raw.section), number: raw.number == null ? null : raw.number, question: str(raw.question),
     choices, correctLabel: null, answer: null, source: 'none', studentAnswer: str(raw.student_answer) || null,
     markedWrong, confidence, note: str(raw.note), order: index, circled: null, printed: null,
-    correction: '', aiReview: raw.needs_review === true
+    correction: '', aiReview: raw.needs_review === true,
+    underlined: type === 'tf' ? underlinedIn(raw.underlined, str(raw.question)) : ''
   };
   let unknownReason = '';
 
@@ -308,7 +316,7 @@ export function reapplyItem(it, page = {}) {
     type: it.type, section: it.section, number: it.number, question: it.question, choices: it.choices,
     student_answer: it.studentAnswer, marked_wrong: it.markedWrong, circled_choice: it.circled, printed_answer: isList ? it.printedList : it.printed,
     selected_choices: it.selected, unclear_choices: it.unclear, order_numbers: it.orderNumbers,
-    answer_text: !isChoice && it.source === 'page' ? it.answer : null, confidence: it.confidence, note, needs_review: aiReview
+    answer_text: !isChoice && it.source === 'page' ? it.answer : null, underlined: it.underlined, confidence: it.confidence, note, needs_review: aiReview
   }, page, it.order ?? 0);
   const patch = { ...(it.type === 'term' ? { question: r.question } : {}), correctLabel: r.correctLabel, ...(it.type === 'multi' ? { correctLabels: r.correctLabels ?? null } : {}), ...(it.type === 'order' ? { correctOrder: r.correctOrder ?? null } : {}), answer: r.answer, source: r.source, note: r.note, flagged: r.flagged, correction: r.correction, aiReview: r.aiReview };
   const cur = (k) => (k === 'question' ? it.question : k === 'correction' ? it.correction || '' : k === 'aiReview' ? it.aiReview : it[k] ?? null);

@@ -1,7 +1,7 @@
 // Rule tests built on the "Chapter 5 Review" fixture (six photos, answers handwritten in red).
 // Run with: npm test
-import { resolvePage, resolveItem, reapplyItem, readTrueFalse, duplicateGroups, buildPrompt, buildTextPrompt, parseLabels, fixNumbers } from '../src/items.js';
-import { buildDeck, cardFaces, answerLetters, withNumber, inPageOrder, tidy } from '../src/deck.js';
+import { underlinedIn, resolvePage, resolveItem, reapplyItem, readTrueFalse, duplicateGroups, buildPrompt, buildTextPrompt, parseLabels, fixNumbers } from '../src/items.js';
+import { markParts, buildDeck, cardFaces, answerLetters, withNumber, inPageOrder, tidy } from '../src/deck.js';
 import { parseCards, shorterIsTerm } from '../src/parse.js';
 import { buildReport, splitReport, latestReads } from '../src/report.js';
 import { cardKey, isCorrect } from '../src/stats.js';
@@ -376,5 +376,24 @@ ok(isCorrect('435', '435 representatives') && isCorrect('25', 'at least 25 years
 ok(isCorrect('4', 'IV') && isCorrect('four', 'IV') && isCorrect('iv', 'IV') && !isCorrect('five', 'IV') && isCorrect('twenty seven', 'XXVII') && isCorrect('27', 'XXVII') && !isCorrect('26', 'XXVII'), 'a Roman numeral is also right as the number or the number word');
 ok(isCorrect('article 4', 'ARTICLE IV') && isCorrect('Article four', 'ARTICLE IV') && isCorrect('7', 'ARTICLE VII') && !isCorrect('4', 'Searches and seizures'), 'a labelled number is right with or without its word, and a topic is not a number');
 ok(!isCorrect('436', '435 representatives') && !isCorrect('1787', '1787 and 1789'), 'a wrong number, or one of two numbers, is not enough');
+
+// ---------- true/false statements keep their underlined word ----------
+{
+  const stmt = 'President Adams set up the American System which called for a foreign bank, a high tariff on imported goods, and more roads and canals.';
+  const r1 = resolveItem({ ...base, type: 'tf', number: 4, question: stmt, choices: TF, student_answer: 'national', underlined: 'foreign' }, {});
+  ok(r1.underlined === 'foreign', 'underlined: a true/false item keeps the underlined word');
+  ok(resolveItem({ ...base, type: 'tf', question: stmt, choices: TF, student_answer: 'T' }, {}).underlined === '', 'underlined: none when the AI saw no underline');
+  ok(resolveItem({ ...base, type: 'tf', question: stmt, choices: TF, student_answer: 'T', underlined: 'banana' }, {}).underlined === '', 'underlined: dropped when it is not in the statement');
+  ok(resolveItem({ ...base, type: 'mc', question: stmt, choices: [{ label: 'A', text: 'x' }, { label: 'B', text: 'y' }], underlined: 'foreign' }, {}).underlined === '', 'underlined: only true/false items have it');
+  ok(underlinedIn('_foreign_', stmt) === 'foreign' && underlinedIn('FOREIGN', stmt) === 'FOREIGN', 'underlined: stray marks are trimmed and the case does not matter');
+  ok(r1.correction === 'national' && r1.correctLabel === 'B', 'underlined: the answer rules are untouched (False, correction national)');
+  const parts = markParts('4.\u00A0' + stmt, 'foreign');
+  ok(parts.length === 3 && parts[1].u && parts[1].t === 'foreign' && parts.map((x) => x.t).join('') === '4.\u00A0' + stmt, 'underlined: the statement is split around the word without losing text');
+  ok(markParts('abc', '').length === 1 && markParts('abc', 'zzz').length === 1 && !markParts('abc', 'zzz')[0].u, 'underlined: no phrase, or a phrase that is not there, leaves the text alone');
+  const items = [{ id: 'a', ...r1, fileId: 'f', off: [] }];
+  const { deck } = buildDeck([], items.map((i) => ({ ...i, off: false })), []);
+  ok(deck[0].underlined === 'foreign', 'underlined: the study card carries it');
+  ok(buildPrompt({ hand: 'none' }).includes('underlined:'), 'underlined: the AI is asked for it');
+}
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
