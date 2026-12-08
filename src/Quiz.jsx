@@ -10,6 +10,8 @@ import { diagLog } from './diag.js';
 import { alike } from './reading.js';
 import { useOverlay, back } from './nav.js';
 import { OrderBoard } from './OrderBoard.jsx';
+import { arrangeChoices } from './arrange.js';
+import ScrollHint from './ScrollHint.jsx';
 
 // The correct answer as separate lines (for several answers) or one line.
 function AnswerBlock({ q }) {
@@ -189,13 +191,14 @@ export default function Quiz({ cards, code, projectId, onExit }) {
       )}
 
       {mode === 'choice' && (
-        <div className="stack" role="group" aria-label="Answer choices" key={'choices' + i}>
-          {q.options.map((o) => {
+        <div className={'stack' + (arrangeChoices(q.options).wide ? ' grid2' : '')} role="group" aria-label="Answer choices" key={'choices' + i}>
+          {arrangeChoices(q.options).options.map((o) => {
+            const wide = arrangeChoices(q.options).wide;
             const isRight = normalize(o) === normalize(q.expected);
             const picked = !!result && o === result.given;
             const cls = !result ? '' : isRight ? (picked ? ' right' : ' right missed') : picked ? ' wrong' : ' dim';
             // A right answer you did not pick: green, circle left empty, a check mark on the right.
-            return <button key={o} className={'opt' + cls} onClick={() => choose(o)} disabled={!!result && !isRight && o !== result.given} data-row={!result ? undefined : isRight ? (picked ? 'right' : 'missed') : picked ? 'wrong' : 'other'}><span className="radio-dot" aria-hidden="true" /><span className="opt-text">{o}</span>{result && isRight && !picked && <span className="ok-mark" aria-label="Correct answer">✅</span>}</button>;
+            return <button key={o} className={'opt' + cls + (wide ? (wide.has(o) ? ' wide' : ' half') : '')} onClick={() => choose(o)} disabled={!!result && !isRight && o !== result.given} data-row={!result ? undefined : isRight ? (picked ? 'right' : 'missed') : picked ? 'wrong' : 'other'}><span className="radio-dot" aria-hidden="true" /><span className="opt-text">{o}</span>{result && isRight && !picked && <span className="ok-mark" aria-label="Correct answer">✅</span>}</button>;
           })}
         </div>
       )}
@@ -232,6 +235,7 @@ export default function Quiz({ cards, code, projectId, onExit }) {
           {!result && <p className="muted tiny center">{mode === 'multi' ? 'Tap every correct choice, then Check.' : 'Tap them in order, first to last. Tap again to take one back.'}</p>}
         </div>
       )}
+      {!result && (mode === 'choice' || mode === 'multi' || mode === 'order') && <ScrollHint watch={i + mode} lift={mode !== 'choice'} />}
       {(mode === 'multi' || mode === 'order') && !result && (
         <div className="dock"><button className="btn primary" data-testid="check" disabled={mode === 'multi' ? !picks.length : Object.keys(place).length !== q.options.length} onClick={submitPicks}>Check</button></div>
       )}

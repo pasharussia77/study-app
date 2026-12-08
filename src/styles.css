@@ -838,3 +838,12 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .class-qr { width: 200px; max-width: 70%; margin: 0 auto; background: #fff; padding: 6px; border-radius: 12px; }
 .class-qr svg { width: 100%; height: auto; display: block; }
 .under { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .14em; }
+
+/* Many choices: long ones full width, short ones two per row */
+.stack.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stack.grid2 .opt.wide { grid-column: 1 / -1; }
+.stack.grid2 .opt.half { padding: 10px 12px; gap: 8px; min-height: 56px; font-size: 1rem; }
+.stack.grid2 .opt.half .radio-dot { width: 20px; height: 20px; border-width: 2px; }
+.scroll-hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 20; border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 800; font-size: 1.05rem; color: #fff; background: linear-gradient(180deg, #5B9BF0, #3B82DD); box-shadow: 0 8px 22px rgba(40, 80, 180, .4); }
+.scroll-hint.lift { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+.scroll-hint:active { transform: translateX(-50%) scale(.97); }
