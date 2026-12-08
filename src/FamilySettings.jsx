@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Icon } from './art.jsx';
 import { ScreenHead } from './Session.jsx';
 import { goUp } from './nav.js';
+import { useDoor } from './Door.jsx';
 
 // Settings for the whole family: the family code, switching to another family, the testing account.
 export default function FamilySettings({ code, family, version, onCreate, onJoin, onLeave, onAddTest }) {
+  const { guard, sheet } = useDoor();
   const [show, setShow] = useState(false);
   const [copied, setCopied] = useState('');
   const hasTest = family.profiles.some((p) => p.test);
@@ -38,8 +40,8 @@ export default function FamilySettings({ code, family, version, onCreate, onJoin
         <div className="card-head"><b>Another family</b></div>
         <p className="muted">This phone will switch to the other family. This family and its projects stay saved, and its code brings you back.</p>
         <div className="stack">
-          <button className="btn ghost" onClick={onJoin}><Icon name="key" />Use an existing family</button>
-          <button className="btn ghost" onClick={onCreate}><Icon name="users" />Start a new family</button>
+          <button className="btn ghost" onClick={guard(onJoin)}><Icon name="key" />Use an existing family</button>
+          <button className="btn ghost" onClick={guard(onCreate)}><Icon name="users" />Start a new family</button>
         </div>
       </div>
 
@@ -53,6 +55,7 @@ export default function FamilySettings({ code, family, version, onCreate, onJoin
 
       <button className="link danger" onClick={() => { if (confirm('Leave this family on this phone? Your projects stay saved.')) onLeave(); }}><Icon name="trash" size={18} />Leave this family on this phone</button>
       <p className="version-line version-pill">Version {version}</p>
+      {sheet}
     </section>
   );
 }

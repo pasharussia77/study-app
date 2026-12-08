@@ -5,6 +5,10 @@
 //   STT_MODEL (optional, default gpt-transcribe)  STT_FALLBACK_MODEL (optional, default gpt-4o-mini-transcribe)
 //   GITHUB_TOKEN (secret): saves diagnostic reports to the "reports" branch of the app's repo
 //   GOOGLE_VISION_KEY (secret): reads where each word sits on a photo (Google Cloud Vision, document text mode)
+//   DOOR_CODE (secret): the code a new phone types before joining or starting a family. Can be shared with friends.
+//   ADMIN_PASSWORD (secret): only the family admins. The only thing that can create or change classes.
+//   CLASS (KV namespace binding): holds the class projects that students read in StudyBuddy Class Edition
+//   APPROVED_FAMILIES (variable, optional): family codes allowed to use the AI, separated by commas. Empty = every real family.
 
 const ALLOWED_ORIGINS = ['https://pasharussia77.github.io'];
 const FIREBASE_PROJECT = 'family-study-94e10';
@@ -18,6 +22,9 @@ const MAX_REPORT_CHARS = 1_500_000;
 const MAX_VISION_CHARS = 7_000_000; // a photo as base64 text
 const REPORT_REPO = 'pasharussia77/study-app';
 const REPORT_BRANCH = 'reports';
+const MAX_CLASS_PROJECT_CHARS = 900_000;
+const MAX_CLASS_TOTAL_CHARS = 8_000_000;
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 const verified = new Map(); // "code:token-tail" -> expiry time (ms)
 const VERIFY_TTL_MS = 5 * 60 * 1000;
@@ -51,6 +58,133 @@ async function familyIsValid(code, token) {
   if (verified.size > 500) verified.clear();
   verified.set(key, Date.now() + VERIFY_TTL_MS);
   return true;
+}
+
+// ---------- Class Edition: the teacher's classes, readable by anyone with that class's code ----------
+function samePassword(given, real) {
+  if (!real || typeof given !== 'string' || given.length !== real.length) return false;
+  let diff = 0;
+  for (let i = 0; i < real.length; i++) diff |= given.charCodeAt(i) ^ real.charCodeAt(i);
+  return diff === 0;
+}
+function newClassCode() {
+  const b = crypto.getRandomValues(new Uint8Array(10));
+  const c = Array.from(b, (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join('');
+  return c.slice(0, 5) + '-' + c.slice(5);
+}
+const CODE_RE = /^[a-z0-9]{5}-[a-z0-9]{5}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const classKey = (code) => 'c:' + code;
+const getIndex = async (env) => (await env.CLASS.get('classes', 'json')) || { classes: {} };
+const getClass = async (env, code) => (await env.CLASS.get(classKey(code), 'json')) || { projects: {} };
+const summary = (p) => ({ id: p.id, name: p.name, testDate: p.testDate || '', archived: !!p.archived, updatedAt: p.updatedAt, cards: (p.deck || []).length });
+
+// The door code: lets a new phone join or start a family. Can be shared with friends.
+async function handleDoor(request, env, origin) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'Invalid JSON.' }, 400, origin); }
+  if (!env.DOOR_CODE) return json({ error: 'The server has no DOOR_CODE yet.' }, 500, origin);
+  if (!samePassword(body && body.password, env.DOOR_CODE)) {
+    await new Promise((r) => setTimeout(r, 400));
+    return json({ ok: false }, 401, origin);
+  }
+  return json({ ok: true }, 200, origin);
+}
+
+// Students: read only. Needs the class code from the link. Archived projects are hidden.
+async function handleClassRead(url, env, origin) {
+  if (!env.CLASS) return json({ error: 'Class storage is not set up.' }, 500, origin);
+  const code = (url.searchParams.get('c') || '').toLowerCase();
+  if (!CODE_RE.test(code)) return json({ error: 'Class not found.' }, 404, origin);
+  const meta = (await getIndex(env)).classes[code];
+  if (!meta) return json({ error: 'Class not found.' }, 404, origin);
+  const data = await getClass(env, code);
+  const res = json({ name: meta.name, projects: Object.values(data.projects || {}).filter((p) => !p.archived).map(({ archived, ...p }) => p) }, 200, origin); // eslint-disable-line no-unused-vars
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}
+
+// Teacher: needs the admin password.
+async function handleClassAdmin(request, env, origin) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'Invalid JSON.' }, 400, origin); }
+  if (!env.CLASS) return json({ error: 'Class storage is not set up.' }, 500, origin);
+  if (!env.ADMIN_PASSWORD) return json({ error: 'The server has no ADMIN_PASSWORD yet.' }, 500, origin);
+  if (!samePassword(body && body.password, env.ADMIN_PASSWORD)) {
+    await new Promise((r) => setTimeout(r, 400));
+    return json({ error: 'Wrong password.' }, 401, origin);
+  }
+  const index = await getIndex(env);
+  const list = async () => {
+    const out = [];
+    for (const c of Object.values(index.classes)) {
+      const ps = Object.values((await getClass(env, c.code)).projects || {});
+      out.push({ code: c.code, name: c.name, active: ps.filter((p) => !p.archived).length, archived: ps.filter((p) => p.archived).length });
+    }
+    return out.sort((x, y) => x.name.localeCompare(y.name));
+  };
+  const action = body.action;
+  if (action === 'classes') return json({ classes: await list() }, 200, origin);
+  if (action === 'createClass') {
+    const name = String(body.name || '').trim().slice(0, 60);
+    if (!name) return json({ error: 'The class needs a name.' }, 400, origin);
+    if (Object.keys(index.classes).length >= 30) return json({ error: 'That is the most classes allowed.' }, 400, origin);
+    let code = newClassCode();
+    while (index.classes[code]) code = newClassCode();
+    index.classes[code] = { code, name, createdAt: Date.now() };
+    await env.CLASS.put('classes', JSON.stringify(index));
+    return json({ code, classes: await list() }, 200, origin);
+  }
+  const code = String(body.code || '').toLowerCase();
+  const meta = index.classes[code];
+  if (!CODE_RE.test(code) || !meta) return json({ error: 'Class not found.' }, 404, origin);
+  if (action === 'renameClass') {
+    const name = String(body.name || '').trim().slice(0, 60);
+    if (!name) return json({ error: 'The class needs a name.' }, 400, origin);
+    meta.name = name;
+    await env.CLASS.put('classes', JSON.stringify(index));
+    return json({ classes: await list() }, 200, origin);
+  }
+  if (action === 'deleteClass') {
+    delete index.classes[code];
+    await env.CLASS.put('classes', JSON.stringify(index));
+    await env.CLASS.delete(classKey(code));
+    return json({ classes: await list() }, 200, origin);
+  }
+  const data = await getClass(env, code);
+  data.projects ||= {};
+  const reply = () => json({ code, name: meta.name, projects: Object.values(data.projects).map(summary) }, 200, origin);
+  const save = async () => {
+    const text = JSON.stringify(data);
+    if (text.length > MAX_CLASS_TOTAL_CHARS) return false;
+    await env.CLASS.put(classKey(code), text);
+    return true;
+  };
+  if (action === 'info') return reply();
+  if (action === 'put') {
+    const p = body.project;
+    const idOk = p && typeof p.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(p.id);
+    if (!idOk || typeof p.name !== 'string' || !Array.isArray(p.deck)) return json({ error: 'Invalid project.' }, 400, origin);
+    const before = data.projects[p.id];
+    const clean = { id: p.id, name: p.name.slice(0, 120), kind: p.kind === 'reading' ? 'reading' : 'questions', testDate: DATE_RE.test(p.testDate || '') ? p.testDate : '', archived: before ? !!before.archived : false, deck: p.deck, lines: Array.isArray(p.lines) ? p.lines : [], updatedAt: Date.now() };
+    if (JSON.stringify(clean).length > MAX_CLASS_PROJECT_CHARS) return json({ error: 'This project is too big for the class.' }, 413, origin);
+    data.projects[p.id] = clean;
+    if (!(await save())) { if (before) data.projects[p.id] = before; else delete data.projects[p.id]; return json({ error: 'The class is full.' }, 413, origin); }
+    return reply();
+  }
+  const id = String(body.id || '');
+  if (action === 'remove') { delete data.projects[id]; await save(); return reply(); }
+  if (action === 'date') {
+    const p = data.projects[id];
+    if (p) { p.testDate = DATE_RE.test(body.testDate || '') ? body.testDate : ''; p.updatedAt = Date.now(); await save(); }
+    return reply();
+  }
+  if (action === 'archive') {
+    const p = data.projects[id];
+    if (p) { p.archived = body.archived !== false; p.updatedAt = Date.now(); await save(); }
+    return reply();
+  }
+  return json({ error: 'Unknown action.' }, 400, origin);
 }
 
 function validMessages(messages) {
@@ -231,11 +365,23 @@ export default {
       return json({ ok: true, hasKey: !!env.OPENAI_API_KEY, model: env.BRAIN_MODEL || DEFAULT_MODEL }, 200, originOk ? origin : null);
     }
     if (!originOk) return json({ error: 'Not allowed.' }, 403, null);
+
+    // These need no family sign-in: students read the class, the teacher uses the password.
+    if (url.pathname === '/class/read' && request.method === 'GET') return handleClassRead(url, env, origin);
+    if (request.method === 'POST' && (url.pathname === '/door' || url.pathname === '/class/admin')) {
+      if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY_BYTES) return json({ error: 'Too large.' }, 413, origin);
+      return url.pathname === '/door' ? handleDoor(request, env, origin) : handleClassAdmin(request, env, origin);
+    }
     if (!env.OPENAI_API_KEY) return json({ error: 'The server is missing its OpenAI key.' }, 500, origin);
 
     const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     const code = (request.headers.get('X-Family-Code') || '').toLowerCase();
     if (!(await familyIsValid(code, token).catch(() => false))) return json({ error: 'Family not recognized.' }, 401, origin);
+    // Only approved families may use the AI (when the list is set), so a stranger's new family costs nothing.
+    if (env.APPROVED_FAMILIES && env.APPROVED_FAMILIES.trim()) {
+      const ok = env.APPROVED_FAMILIES.toLowerCase().split(/[\s,]+/).filter(Boolean).includes(code);
+      if (!ok) return json({ error: 'This family is not approved to use the AI helper.' }, 403, origin);
+    }
 
     if (request.method === 'POST') {
       if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY_BYTES) return json({ error: 'Too large.' }, 413, origin);

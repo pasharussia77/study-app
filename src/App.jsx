@@ -17,6 +17,8 @@ import Worn from './Worn.jsx';
 import FamilySettings from './FamilySettings.jsx';
 import PinSheet from './Pin.jsx';
 import SendSheet from './Send.jsx';
+import ClassCard from './ClassCard.jsx';
+import { useDoor, AdminPasswordSheet, adminPasswordNeeded } from './Door.jsx';
 import { applyTheme, cleanTheme, DEFAULT_THEME } from './theme.js';
 import TextItems, { textHash } from './TextItems.jsx';
 import { useStats, StatsStrip } from './Session.jsx';
@@ -151,6 +153,7 @@ function Back({ onClick, label = 'Back' }) {
 /* ---------- Setting up the family ---------- */
 
 function Welcome({ onCreate, onJoin }) {
+  const { guard, sheet } = useDoor();
   return (
     <section className="welcome">
       <Scenery kind="lake" />
@@ -160,9 +163,10 @@ function Welcome({ onCreate, onJoin }) {
         <p className="lead">Turn your notes into flashcards and quizzes.</p>
       </div>
       <div className="stack">
-        <button className="btn primary" onClick={onJoin}><Icon name="key" />I have a family code</button>
-        <button className="btn ghost" onClick={onCreate}><Icon name="users" />Start a new family</button>
+        <button className="btn primary" onClick={guard(onJoin)}><Icon name="key" />I have a family code</button>
+        <button className="btn ghost" onClick={guard(onCreate)}><Icon name="users" />Start a new family</button>
       </div>
+      {sheet}
     </section>
   );
 }
@@ -252,6 +256,7 @@ function JoinFamily({ onBack, onDone }) {
 
 function Profiles({ family, onPick, onSettings }) {
   const [pinFor, setPinFor] = useState(null); // the admin account asks for its code first
+  const [passFor, setPassFor] = useState(null); // then, once per phone, for the admin password
   const lastId = store.get('profileId'); // the person who studied last on this phone
   const choose = (p) => (p.test ? setPinFor(p) : onPick(p));
   return (
@@ -277,7 +282,8 @@ function Profiles({ family, onPick, onSettings }) {
       <footer className="foot plain">
         <p className="version-pill" data-testid="version">Version {APP_VERSION}{isMock ? ' (test mode)' : ''}</p>
       </footer>
-      {pinFor && <PinSheet name={pinFor.name} onCancel={() => setPinFor(null)} onOk={() => { const p = pinFor; setPinFor(null); setTimeout(() => onPick(p), 200); }} />}
+      {pinFor && <PinSheet name={pinFor.name} onCancel={() => setPinFor(null)} onOk={() => { const p = pinFor; setPinFor(null); setTimeout(() => (adminPasswordNeeded() ? setPassFor(p) : onPick(p)), 250); }} />}
+      {passFor && <AdminPasswordSheet onDone={() => { const p = passFor; setPassFor(null); setTimeout(() => onPick(p), 200); }} />}
     </section>
   );
 }
@@ -318,6 +324,7 @@ function Home({ code, profile, onSwitch, onOpen, onSettings, onSpeechTest }) {
       {projects && projects.length === 0 && !adding && (
         <div className="empty"><TileArt kind="folder" /><p>No projects yet.</p><p className="muted">Create one, paste your notes, and get flashcards.</p></div>
       )}
+      {profile.test && <ClassCard />}
       <ul className="list">
         {(projects || []).map((p) => (
           <li key={p.id}>
@@ -488,7 +495,7 @@ function Project({ code, projectId, profile, onBack, onStudy, onReview }) {
         <button className="link danger" onClick={del}><Icon name="trash" size={18} />Delete project</button>
       </div>
       {reporting && <ReportSheet code={code} project={p} profile={profile} text={text} deck={deck} onClose={() => setReporting(false)} />}
-      {sending && <SendSheet code={code} projectId={projectId} onClose={() => setSending(false)} />}
+      {sending && <SendSheet code={code} projectId={projectId} name={p.name} kind="questions" deck={deck} lines={[]} onClose={() => setSending(false)} />}
     </section>
   );
 }

@@ -363,7 +363,7 @@ export default function ReadingProject({ code, projectId, profile, onBack, onStu
       </div>}
       {profile?.test && <button className="btn ghost" onClick={() => setSending(true)} data-testid="send-open"><Icon name="plus" />Send a copy to…</button>}
       <button className="link danger" onClick={del}><Icon name="trash" size={18} />Delete project</button>
-      {sending && <SendSheet code={code} projectId={projectId} onClose={() => setSending(false)} />}
+      {sending && <SendSheet code={code} projectId={projectId} name={p.name} kind="reading" deck={deck} lines={missedDeck} onClose={() => setSending(false)} />}
       {reporting && <ReportSheet code={code} project={p} profile={profile} text="" deck={deck} extra={readingReport(fileList, itemList, perFact, detail, diagGet(p.id))} onClose={() => setReporting(false)} />}
 
       {pasting && (

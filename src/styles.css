@@ -830,3 +830,10 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .rd-area, .rd-area.on { border-width: 0.5px; box-shadow: none; }
 .send-list { display: flex; flex-direction: column; gap: 8px; }
 .send-pick { justify-content: flex-start; gap: 12px; text-align: left; }
+.class-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin: 10px 0; }
+.class-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.class-list li { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(0, 0, 0, .08); }
+.class-row-main { display: flex; flex-direction: column; }
+.class-date { font: inherit; padding: 8px 10px; border-radius: 14px; border: 1.5px solid rgba(0, 0, 0, .12); background: #fff; max-width: 100%; }
+.class-qr { width: 200px; max-width: 70%; margin: 0 auto; background: #fff; padding: 6px; border-radius: 12px; }
+.class-qr svg { width: 100%; height: auto; display: block; }

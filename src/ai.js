@@ -12,6 +12,7 @@ export async function workerFetch(code, path, init = {}) {
 }
 export function explain(res, data, what = 'AI helper') {
   if (res.status === 401) return 'The AI helper did not recognize this phone. Leave and rejoin the family, then try again.';
+  if (res.status === 403) return 'This family is not approved to use the AI helper. Ask the family admin.';
   if (res.status === 404) return `The AI helper has no ${what} yet. It needs the latest update in Cloudflare.`;
   return (data && data.error) || `The ${what} had a problem.`;
 }
