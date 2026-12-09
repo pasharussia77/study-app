@@ -856,3 +856,14 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .fix-pair { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(255, 255, 255, .95); }
 .fix-pair span { font-size: .85rem; font-weight: 700; opacity: .7; }
 .fix-pair b { font-size: 1.25rem; overflow-wrap: anywhere; }
+
+.stack.grid2.many .opt { font-size: .92rem; }
+.stack.grid2.many .opt.wide { min-height: 50px; padding-top: 10px; padding-bottom: 10px; }
+.stack.grid2.many .opt.half { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+.bank-ref { margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--glass); font-weight: 700; font-size: .95rem; line-height: 1.5; }
+.bank-ref span { display: block; font-size: .8rem; opacity: .65; }
+/* Flashcards: multiple-choice choices on both sides, the right one in green on the back */
+.face-choices.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.face-choices.grid2 li { margin: 0; }
+.face-choices.grid2 li.wide { grid-column: 1 / -1; }
+.face-choices li.right { background: var(--good-bg); box-shadow: inset 0 0 0 2px #2FC08A; }

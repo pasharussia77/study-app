@@ -1,5 +1,5 @@
 // The deck is everything studyable: typed "word - definition" lines plus the AI-made items.
-import { cardKey } from './stats.js';
+import { cardKey, normalize } from './stats.js';
 
 // Everything shown to the student carries the question's number from the page, when it has one.
 // The number stays glued to the first word (no line break after it), and a blank like ________ is always the same short length.
@@ -41,6 +41,12 @@ export function inPageOrder(items, files = []) {
   return [...items].sort((a, b) => rank(a) - rank(b) || (a.order ?? 0) - (b.order ?? 0) || String(a.id).localeCompare(String(b.id)));
 }
 
+// The printed word box for a fill-in question: used only if the right answer is in it (else the box was misread).
+function bankFor(it) {
+  const b = Array.isArray(it.bank) ? it.bank : [];
+  return b.length >= 3 && b.some((w) => normalize(w) === normalize(it.answer)) ? { bank: b } : {};
+}
+
 export function buildDeck(textCards, items, files = []) {
   const deck = [];
   // Once the AI has made study items from the typed text, those replace the simple typed cards.
@@ -56,7 +62,7 @@ export function buildDeck(textCards, items, files = []) {
     const key = 'i' + cardKey({ term: it.id, definition: it.answer });
     const base = { key, type: it.type, prompt: it.question, answer: it.answer, itemId: it.id, group: it.blockId ? it.fileId + ':' + it.blockId : '', number: it.number, section: it.section, context: it.context || '', correction: it.type === 'tf' && it.correction ? it.correction : '', underlined: it.type === 'tf' && it.underlined ? it.underlined : '' };
     if (it.type === 'term') deck.push({ ...base, term: it.question, definition: it.answer });
-    else if (it.type === 'qa') deck.push(base);
+    else if (it.type === 'qa') deck.push({ ...base, ...bankFor(it) });
     else if (it.type === 'multi' || it.type === 'order') {
       const text = (l) => (it.choices.find((c) => c.label === l) || {}).text;
       const labels = it.type === 'multi' ? it.correctLabels : it.correctOrder;
@@ -88,7 +94,7 @@ export function cardFaces(c, first) {
   if (c.type === 'order') return { fl: 'put in order', ft: withNumber(c, c.prompt), bl: 'correct order', bt: c.sequence.map((t, i) => `${i + 1}. ${t}`).join('\n'), extra: lettered, // the answers stay where they are on the front (A, B, C...); each one just gets its number
     list: c.choices.map((t, i) => ({ k: String(c.sequence.indexOf(t) + 1), text: `${L(i)}. ${t}`, dot: true })) };
   const idx = c.choices.findIndex((x) => x === c.answer);
-  return { fl: 'multiple choice', ft: withNumber(c, c.prompt), bl: 'answer', bt: `${L(idx < 0 ? 0 : idx)}. ${c.answer}`, extra: c.choices.map((x, i) => `${L(i)}. ${x}`) };
+  return { mc: true, fl: 'multiple choice', ft: withNumber(c, c.prompt), bl: 'answer', bt: `${L(idx < 0 ? 0 : idx)}. ${c.answer}`, extra: c.choices.map((x, i) => `${L(i)}. ${x}`) };
 }
 
 export function deckTypes(deck) {

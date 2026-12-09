@@ -2,13 +2,29 @@ import React, { useState } from 'react';
 import Marked from './Marked.jsx';
 import { backend } from './firebase.js';
 import { shuffle } from './parse.js';
-import { defaultPick, queueFor } from './stats.js';
+import { defaultPick, queueFor, normalize } from './stats.js';
+import { arrangeChoices } from './arrange.js';
 import { cardFaces, numberParts, spreadGroups, contextFor } from './deck.js';
 import { useStats, StatsSheet, CardPicker, TypePicker, RoundDone, ScreenHead, PlayTop, StartFab } from './Session.jsx';
 import { Icon, Scenery, TileArt } from './art.jsx';
 import { diagLog } from './diag.js';
 import { useOverlay, back } from './nav.js';
 import { FitBody } from './Scroller.jsx';
+
+// The choices of a multiple-choice card. Six or more: long ones full width, short ones side by side (each keeps its letter). The right one is green on the back.
+function ChoiceList({ choices, answer }) {
+  const a = arrangeChoices(choices);
+  const isRight = (t) => answer != null && normalize(t) === normalize(answer);
+  return (
+    <ul className={'face-choices' + (a.wide ? ' grid2' : '')} data-testid={answer != null ? 'back-choices' : 'front-choices'}>
+      {a.options.map((t) => {
+        const k = choices.indexOf(t);
+        const text = `${String.fromCharCode(65 + k)}. ${t}`; // the letter stays, as on the page
+        return <li key={t} className={(isRight(t) ? 'right' : '') + (a.wide && a.wide.has(t) ? ' wide' : '')} data-right={isRight(t) ? 'true' : undefined}>{text}{isRight(t) && <span className="sr"> (correct answer)</span>}</li>;
+      })}
+    </ul>
+  );
+}
 
 export default function Flashcards({ cards, code, projectId, onExit }) {
   const { sum, sumNow } = useStats(code, projectId, cards);
@@ -86,12 +102,14 @@ export default function Flashcards({ cards, code, projectId, onExit }) {
           <FitBody key={'f' + deck[i].key + i} hasList={!!f.extra} dep={i}>
             {num && <span className="card-num" data-testid="card-num">{num}</span>}
             <b><Marked text={frontText} phrase={deck[i].underlined} /></b>
-            {f.extra && <ul className="face-choices">{f.extra.map((x) => <li key={x}>{x}</li>)}</ul>}
+            {f.extra && (f.mc ? <ChoiceList choices={deck[i].choices} /> : <ul className="face-choices">{f.extra.map((x) => <li key={x}>{x}</li>)}</ul>)}
           </FitBody>
         </span>
         <span className="face face-back" aria-hidden={!flipped}>
           <FitBody key={'b' + deck[i].key + i} hasList={!!f.list} dep={i}>
-            {f.list
+            {f.mc
+              ? <><span className="sr">{f.bt}</span><ChoiceList choices={deck[i].choices} answer={deck[i].answer} /></>
+              : f.list
               ? <ul className="ans-list" data-testid="ans-list">{f.list.map((x, n) => <li key={n}><span className={'k' + (x.k.length > 3 ? ' wide' : '') + (x.dot ? ' dot' : '')}>{x.k}</span><span className="t">{x.text}</span></li>)}</ul>
               : <b>{f.bt}</b>}
           </FitBody>

@@ -44,6 +44,7 @@ For every item record only what you SEE, do not work out correct answers yoursel
 - printed_answer: the correct answer if an answer key is printed on the page, or null.
 - answer_text: for "term" and "qa", the definition or answer shown on the page, or null.
 - underlined: for "tf" items only. The word or words of the statement that are PRINTED with an underline (as when the instructions say to correct the underlined word(s)), copied exactly as printed. Use null if no part of the statement is underlined, and null for other types. Do not use handwriting or red marks for this.
+- word_bank: for "qa" (fill-in) items only. If a box or list of words to choose from is printed above or beside the fill-in questions (for example "Complete the statements. Not all answers will be used."), copy EVERY word or phrase in that box exactly as printed, in the order printed. All the questions that use that box get the same list. Use null when no such box is printed, and null for other types.
 - confidence: "high", "medium" or "low" for how well you could read this item.
 - note: a short note if anything is unclear (cut off, smudged, ambiguous mark), else "".
 - needs_review: true ONLY if a person should double-check this item, for example the writing is smudged or cut off, you are unsure what the student wrote, or a red mark is ambiguous. A clear red X, a clear circle, or a clearly readable item is NOT a reason: use false.
@@ -51,7 +52,7 @@ For every item record only what you SEE, do not work out correct answers yoursel
 Also record for the page: graded (true if any teacher grading such as red marks or a score is visible), score (like "12/15" or null), and ends_with (the section, type and last question number the page ends with).
 
 JSON shape:
-{"page":{"graded":true,"score":"12/15"},"ends_with":{"section":"Multiple Choice","type":"mc","last_number":7},"items":[{"type":"mc","section":"Multiple Choice","number":1,"question":"...","choices":[{"label":"A","text":"..."}],"student_answer":"B","marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":null,"underlined":null,"confidence":"high","note":"","needs_review":false}]}`;
+{"page":{"graded":true,"score":"12/15"},"ends_with":{"section":"Multiple Choice","type":"mc","last_number":7},"items":[{"type":"mc","section":"Multiple Choice","number":1,"question":"...","choices":[{"label":"A","text":"..."}],"student_answer":"B","marked_wrong":false,"circled_choice":null,"selected_choices":null,"unclear_choices":[],"order_numbers":null,"printed_answer":null,"answer_text":null,"underlined":null,"word_bank":null,"confidence":"high","note":"","needs_review":false}]}`;
 }
 
 export function buildTextPrompt(ctx = null) {
@@ -166,6 +167,20 @@ export function underlinedIn(phrase, statement) {
   return p && statement.toLowerCase().includes(p.toLowerCase()) ? p : '';
 }
 
+// The printed word box of fill-in questions: clean text, no repeats, and at least three words (fewer is not a box).
+export function cleanBank(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set(), out = [];
+  for (const w of list) {
+    const t = str(w).replace(/\s+/g, ' ');
+    const k = normalize(t);
+    if (!t || t.length > 60 || !k || seen.has(k)) continue;
+    seen.add(k); out.push(t);
+    if (out.length >= 40) break;
+  }
+  return out.length >= 3 ? out : [];
+}
+
 // Fixed rules that decide the correct answer from what the AI observed.
 export function resolveItem(raw, page = {}, index = 0) {
   let choices = (Array.isArray(raw.choices) ? raw.choices : []).map((c, i) => ({
@@ -187,7 +202,8 @@ export function resolveItem(raw, page = {}, index = 0) {
     choices, correctLabel: null, answer: null, source: 'none', studentAnswer: str(raw.student_answer) || null,
     markedWrong, confidence, note: str(raw.note), order: index, circled: null, printed: null,
     correction: '', aiReview: raw.needs_review === true,
-    underlined: type === 'tf' ? underlinedIn(raw.underlined, str(raw.question)) : ''
+    underlined: type === 'tf' ? underlinedIn(raw.underlined, str(raw.question)) : '',
+    bank: type === 'qa' ? cleanBank(raw.word_bank) : []
   };
   let unknownReason = '';
 
@@ -316,7 +332,7 @@ export function reapplyItem(it, page = {}) {
     type: it.type, section: it.section, number: it.number, question: it.question, choices: it.choices,
     student_answer: it.studentAnswer, marked_wrong: it.markedWrong, circled_choice: it.circled, printed_answer: isList ? it.printedList : it.printed,
     selected_choices: it.selected, unclear_choices: it.unclear, order_numbers: it.orderNumbers,
-    answer_text: !isChoice && it.source === 'page' ? it.answer : null, underlined: it.underlined, confidence: it.confidence, note, needs_review: aiReview
+    answer_text: !isChoice && it.source === 'page' ? it.answer : null, underlined: it.underlined, word_bank: it.bank, confidence: it.confidence, note, needs_review: aiReview
   }, page, it.order ?? 0);
   const patch = { ...(it.type === 'term' ? { question: r.question } : {}), correctLabel: r.correctLabel, ...(it.type === 'multi' ? { correctLabels: r.correctLabels ?? null } : {}), ...(it.type === 'order' ? { correctOrder: r.correctOrder ?? null } : {}), answer: r.answer, source: r.source, note: r.note, flagged: r.flagged, correction: r.correction, aiReview: r.aiReview };
   const cur = (k) => (k === 'question' ? it.question : k === 'correction' ? it.correction || '' : k === 'aiReview' ? it.aiReview : it[k] ?? null);

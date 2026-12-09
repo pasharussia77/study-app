@@ -35,6 +35,9 @@ function plan(c, cards, ask, how) {
   const expected = reversed ? c.term : c.answer;
   const label = c.type === 'qa' ? 'Answer this question' : reversed ? 'Which word matches this definition?' : 'What is the definition of…';
   let mode = 'type', options = [];
+  if (c.type === 'qa' && Array.isArray(c.bank) && c.bank.length >= 3 && how === 'choice') {
+    return { mode: 'choice', shown, expected, label: 'Choose the correct answer', options: c.bank }; // the whole printed box, as on the paper
+  }
   if (how === 'choice') {
     const pool = cards.filter((x) => x.type === c.type && x.key !== c.key).map((x) => (reversed ? x.term : x.answer)).filter((t) => normalize(t) !== normalize(expected));
     const uniq = [...new Map(pool.map((t) => [normalize(t), t])).values()];
@@ -43,7 +46,7 @@ function plan(c, cards, ask, how) {
     const picks = [...shuffle(fit.filter((t) => alike(expected, t))), ...shuffle(fit.filter((t) => !alike(expected, t)))].slice(0, 3);
     if (picks.length >= 1) { mode = 'choice'; options = shuffle([expected, ...picks]); }
   }
-  return { mode, shown, expected, label, options };
+  return { mode, shown, expected, label, options, bank: c.type === 'qa' && Array.isArray(c.bank) ? c.bank : null };
 }
 
 export default function Quiz({ cards, code, projectId, onExit }) {
@@ -211,6 +214,9 @@ export default function Quiz({ cards, code, projectId, onExit }) {
         <b data-testid="question"><Marked text={q.shown} phrase={c.underlined} /></b>
       </div>
 
+      {mode === 'type' && !result && q.bank && q.bank.length >= 3 && (
+        <p className="bank-ref" data-testid="bank-ref"><span>Word box</span> {q.bank.join(' · ')}</p>
+      )}
       {mode === 'type' && !result && (
         <div className="stack">
           <input ref={inputRef} className="big-input" value={answer} onChange={(e) => setAnswer(e.target.value)}
@@ -221,7 +227,7 @@ export default function Quiz({ cards, code, projectId, onExit }) {
       )}
 
       {mode === 'choice' && (
-        <div className={'stack' + (arrangeChoices(q.options).wide ? ' grid2' : '')} role="group" aria-label="Answer choices" key={'choices' + i}>
+        <div className={'stack' + (arrangeChoices(q.options).wide ? ' grid2' : '') + (q.options.length >= 10 ? ' many' : '')} role="group" aria-label="Answer choices" key={'choices' + i}>
           {arrangeChoices(q.options).options.map((o) => {
             const wide = arrangeChoices(q.options).wide;
             const isRight = normalize(o) === normalize(q.expected);
