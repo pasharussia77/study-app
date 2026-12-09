@@ -49,10 +49,10 @@ function plan(c, cards, ask, how) {
   return { mode, shown, expected, label, options, bank: c.type === 'qa' && Array.isArray(c.bank) ? c.bank : null };
 }
 
-export default function Quiz({ cards, code, projectId, onExit }) {
+export default function Quiz({ cards, code, projectId, onExit, student = false }) {
   const { sum, sumNow } = useStats(code, projectId, cards);
   const [phase, setPhase] = useState('setup');
-  const [ask, setAsk] = useState('term'); // what you are shown, for words
+  const [ask, setAsk] = useState(student ? 'definition' : 'term'); // what you are shown, for words (students get the definition and give the word)
   const [how, setHow] = useState('choice');
   const [mix, setMix] = useState(false);
   const [pick, setPick] = useState(null);
@@ -88,7 +88,9 @@ export default function Quiz({ cards, code, projectId, onExit }) {
   const reset = async () => { await backend.resetStats(code, projectId); setKind('all'); begin('all'); };
 
   const c = deck[i];
-  const q = useMemo(() => (c ? plan(c, cards, ask, how) : null), [i, deck, ask, how]); // eslint-disable-line
+  // Student page: always choosing, and typing only where it is needed (a plain question with no printed word box, or a word asked from its definition).
+  const howFor = (card) => (student ? (card.type === 'qa' && Array.isArray(card.bank) && card.bank.length >= 3 ? 'choice' : 'type') : how);
+  const q = useMemo(() => (c ? plan(c, cards, ask, howFor(c)) : null), [i, deck, ask, how, student]); // eslint-disable-line
   const mode = q && q.mode;
 
   useEffect(() => { if (phase === 'play' && mode === 'type' && !result) inputRef.current?.focus(); }, [phase, i, mode, result]);
@@ -157,21 +159,21 @@ export default function Quiz({ cards, code, projectId, onExit }) {
     <section>
       <ScreenHead onBack={onExit} icon={<TileArt kind="quiz" />} title="Written quiz" />
       <StartFab disabled={available === 0} onClick={() => begin(chosen)} />
-      {hasTerm && (
+      {hasTerm && !student && (
         <fieldset className="seg" aria-label="Question shows">
           <legend>Question shows (for words)</legend>
           <button className={ask === 'term' ? 'on' : ''} onClick={() => setAsk('term')}>Word</button>
           <button className={ask === 'definition' ? 'on' : ''} onClick={() => setAsk('definition')}>Definition</button>
         </fieldset>
       )}
-      {hasTyped && (
+      {hasTyped && !student && (
         <fieldset className="seg" aria-label="Answer by">
           <legend>Answer by</legend>
           <button className={how === 'type' ? 'on' : ''} onClick={() => setHow('type')}>Typing</button>
           <button className={how === 'choice' ? 'on' : ''} onClick={() => setHow('choice')}>Choosing</button>
         </fieldset>
       )}
-      {hasChoiceOnly && <p className="muted tiny">True/false, multiple-choice, select-all and put-in-order questions are always answered by choosing.</p>}
+      {hasChoiceOnly && !student && <p className="muted tiny">True/false, multiple-choice, select-all and put-in-order questions are always answered by choosing.</p>}
       <TypePicker deck={cards} value={kind} onChange={setKind} />
       <CardPicker sum={sum} value={chosen} onChange={setPick} />
       <label className="switch">

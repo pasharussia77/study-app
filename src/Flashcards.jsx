@@ -26,10 +26,10 @@ function ChoiceList({ choices, answers }) {
   );
 }
 
-export default function Flashcards({ cards, code, projectId, onExit }) {
+export default function Flashcards({ cards, code, projectId, onExit, student = false }) {
   const { sum, sumNow } = useStats(code, projectId, cards);
   const [phase, setPhase] = useState('setup');
-  const [first, setFirst] = useState('term');
+  const [first, setFirst] = useState(student ? 'definition' : 'term'); // students see the definition first
   const [mix, setMix] = useState(false);
   const [pick, setPick] = useState(null);
   const [kind, setKind] = useState('all');

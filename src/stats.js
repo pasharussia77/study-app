@@ -32,9 +32,8 @@ export function pickChoices(sum) {
   if (sum.incorrect > 0) out.push({ id: 'missed', label: `Missed only (${sum.incorrect})` });
   return out;
 }
-export function defaultPick(sum) {
-  if (sum.incorrect > 0 && sum.remainingCount === 0) return 'missed';
-  if (sum.covered > 0 && sum.remainingCount > 0) return 'remaining';
+// Every study screen starts on all cards; "Not covered yet" and "Missed only" are one tap away.
+export function defaultPick() {
   return 'all';
 }
 export function queueFor(pick, cards, sum) {

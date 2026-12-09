@@ -867,3 +867,23 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .face-choices.grid2 li { margin: 0; }
 .face-choices.grid2 li.wide { grid-column: 1 / -1; }
 .face-choices li.right { background: var(--good-bg); box-shadow: inset 0 0 0 2px #2FC08A; }
+
+/* The class study page (students) */
+.cls-head { padding: 28px 4px 8px; }
+.cls-head h1 { margin: 0 0 4px; font-size: 1.8rem; overflow-wrap: anywhere; }
+.cls-proj { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.cls-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cls-name { font-size: 1.15rem; overflow-wrap: anywhere; }
+.cls-days { flex: none; padding: 5px 12px; border-radius: 999px; background: var(--lav, #EEE8FF); color: var(--violet-deep, #4B2FC0); font-weight: 800; font-size: .88rem; }
+.cls-days.soon { background: #FFE9D6; color: #B4530A; }
+.cls-days.past { background: #ECECF3; color: #6B6B80; }
+.cls-meta { margin: 0; }
+.cls-btns { display: flex; flex-direction: column; gap: 8px; }
+.cls-reset { align-self: flex-start; }
+.cls-foot { text-align: center; margin-top: 22px; }
+.cls-notice { padding: 56px 8px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.cls-notice h1 { margin: 0; font-size: 1.7rem; }
+.cls-notice p { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+.cls-loading { padding: 80px 0; text-align: center; font-weight: 700; }
+.cls-empty { margin-top: 14px; }
+.cls-head h1, .cls-head p { color: #fff; text-shadow: 0 2px 10px rgba(40, 30, 120, .5); opacity: 1; }

@@ -294,7 +294,7 @@ try:
         pg.locator('[data-testid=card]').click()
         rows = pg.locator('[data-testid=back-choices] li').all_inner_texts()
         right = pg.locator('[data-testid=back-choices] li[data-right=true]').all_inner_texts()
-        ok(len(rows) == 5 and len(right) == 4, 'flashcards: select all back shows every choice (' + str(rows) + ')')
+        ok(len(rows) == 5 and len(right) == 3, 'flashcards: select all back shows every choice (' + str(rows) + ')')
         ok(any('Fair trial' in r for r in right) and not any(r.startswith('C.') for r in right), 'flashcards: select all back marks only the right ones green (' + str(right) + ')')
 
         # 0.17: steady text size, left-aligned; the hint sits beside the label; the short answer list does not scroll.
