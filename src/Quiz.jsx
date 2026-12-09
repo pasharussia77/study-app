@@ -62,6 +62,8 @@ export default function Quiz({ cards, code, projectId, onExit }) {
   const [result, setResult] = useState(null); // { right, given, overridden }
   const [round, setRound] = useState({ right: 0, wrong: 0 });
   const [showStats, setShowStats] = useState(false);
+  const [fix, setFix] = useState(null); // true/false with a correction: { step: 'type' | 'locked' | 'reveal', text }
+  const [introSeen, setIntroSeen] = useState(-1); // index of the question whose group note was already read
   const inputRef = useRef(null);
   const detailsRef = useRef(null);
   useOverlay(phase !== 'setup', () => setPhase('setup'));
@@ -77,7 +79,7 @@ export default function Quiz({ cards, code, projectId, onExit }) {
     const q = filtered(which, sumNow());
     if (!q.length) return;
     diagLog(projectId, { type: 'session_start', mode: 'written quiz', shows: hasTerm ? (ask === 'term' ? 'word' : 'definition') : 'question', how: hasTyped ? (how === 'type' ? 'typing' : 'choosing') + (hasChoiceOnly ? ' (true/false and multiple choice always choose)' : '') : 'choosing', pick: which + (kind !== 'all' ? ', only ' + kind : ''), shuffle: mix, deckSize: q.length });
-    setDeck((mix ? spreadGroups(shuffle(q)) : q)); setI(0); setAnswer(''); setPicks([]); setPlace({}); setResult(null);
+    setDeck((mix ? spreadGroups(shuffle(q)) : q)); setI(0); setAnswer(''); setPicks([]); setPlace({}); setResult(null); setFix(null); setIntroSeen(-1);
     setRound({ right: 0, wrong: 0 }); setPhase('play');
   };
   const reset = async () => { await backend.resetStats(code, projectId); setKind('all'); begin('all'); };
@@ -103,10 +105,19 @@ export default function Quiz({ cards, code, projectId, onExit }) {
     record(right); count(right);
   };
   const choose = (opt) => {
-    if (result) return;
+    if (result || fix) return;
     const right = normalize(opt) === normalize(q.expected);
+    if (right && c.type === 'tf' && c.correction) { setFix({ step: 'type', text: '' }); return; } // false is right: now type the correction
     diagLog(projectId, { type: 'answer', mode: `quiz ${c.type} (choice)`, question: q.shown, expected: q.expected, given: opt, correct: right });
     setResult({ right, given: opt });
+    record(right); count(right);
+  };
+  const finishFix = () => {
+    const typed = fix.text.trim();
+    const right = isCorrect(typed, c.correction);
+    diagLog(projectId, { type: 'answer', mode: 'quiz tf (False + typed correction)', question: q.shown, expected: 'False; correction: ' + c.correction, given: 'False; ' + typed, correct: right });
+    setResult({ right, given: 'False', typed });
+    setFix(null);
     record(right); count(right);
   };
   const tap = (opt) => { if (!result) setPicks(picks.includes(opt) ? picks.filter((x) => x !== opt) : [...picks, opt]); };
@@ -170,6 +181,25 @@ export default function Quiz({ cards, code, projectId, onExit }) {
   );
 
   if (phase === 'done') return <RoundDone round={round} sum={sum} onPractice={begin} onReset={reset} onExit={onExit} />;
+
+  // A group of true/false statements that need a correction: say how it works, once, before the first one (not when shuffled).
+  const inRun = (k) => deck[k] && deck[k].type === 'tf';
+  const groupStart = !!c && c.type === 'tf' && !(i > 0 && inRun(i - 1));
+  const groupHasFix = groupStart && (() => { for (let k = i; inRun(k); k++) if (deck[k].correction) return true; return false; })();
+  if (!mix && groupHasFix && introSeen !== i && !result) {
+    return (
+      <section className="play on-scene quiz">
+        <Scenery kind="haze" />
+        <PlayTop onExit={back} index={i} total={deck.length} onStats={() => setShowStats(true)} title="Written quiz" />
+        <div className="question" data-testid="fix-intro">
+          <small>Before you start</small>
+          <b>Choose True or False. If a statement is false, you will type the correction for the underlined word(s).</b>
+        </div>
+        <div className="dock"><button className="btn primary" data-testid="intro-ok" onClick={() => setIntroSeen(i)}>Got it</button></div>
+        {showStats && <StatsSheet sum={sum} onClose={() => setShowStats(false)} />}
+      </section>
+    );
+  }
 
   return (
     <section className="play on-scene quiz">
@@ -235,7 +265,28 @@ export default function Quiz({ cards, code, projectId, onExit }) {
           {!result && <p className="muted tiny center">{mode === 'multi' ? 'Tap every correct choice, then Check.' : 'Tap them in order, first to last. Tap again to take one back.'}</p>}
         </div>
       )}
-      {!result && (mode === 'choice' || mode === 'multi' || mode === 'order') && <ScrollHint watch={i + mode} lift={mode !== 'choice'} />}
+      {fix && (
+        <div className="fix-back" role="dialog" aria-modal="true" aria-label="Type the right answer" data-testid="fix-sheet">
+          <div className="fix-sheet">
+            <h2>Type the right answer</h2>
+            <p className="fix-stmt"><Marked text={q.shown} phrase={c.underlined} /></p>
+            {fix.step !== 'reveal' && (
+              <input className="big-input" autoFocus readOnly={fix.step === 'locked'} value={fix.text} aria-label="Your answer"
+                onChange={(e) => setFix({ ...fix, text: e.target.value })} autoCapitalize="none" autoCorrect="off" spellCheck="false" />
+            )}
+            {fix.step === 'type' && fix.text.trim() && <button className="btn primary" data-testid="fix-confirm" onClick={() => setFix({ ...fix, step: 'locked' })}>Confirm</button>}
+            {fix.step === 'locked' && <button className="btn primary" data-testid="fix-check" onClick={() => setFix({ ...fix, step: 'reveal' })}>Check against correct answer</button>}
+            {fix.step === 'reveal' && (
+              <>
+                <div className="fix-pair"><span>Your answer</span><b data-testid="fix-yours">{fix.text.trim()}</b></div>
+                <div className="fix-pair"><span>Correct answer</span><b data-testid="fix-correct">{c.correction}</b></div>
+                <button className="btn primary" data-testid="fix-done" onClick={finishFix}>Continue</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {!result && !fix && (mode === 'choice' || mode === 'multi' || mode === 'order') && <ScrollHint watch={i + mode} lift={mode !== 'choice'} />}
       {(mode === 'multi' || mode === 'order') && !result && (
         <div className="dock"><button className="btn primary" data-testid="check" disabled={mode === 'multi' ? !picks.length : Object.keys(place).length !== q.options.length} onClick={submitPicks}>Check</button></div>
       )}
@@ -262,12 +313,13 @@ export default function Quiz({ cards, code, projectId, onExit }) {
         const showGiven = !result.right && mode === 'type' && !result.selfChecked;
         const rows = mode === 'multi' || mode === 'order'; // the rows themselves show what was right
         const showAnswer = !rows && mode !== 'choice' && (!result.right || (mode === 'type' && result.given.trim() !== q.expected)); // with choices, the green row already shows the answer
-        const details = showGiven || showAnswer || !!c.correction;
+        const details = showGiven || showAnswer || !!c.correction || !!result.typed;
         return (
           <>
             {details && (
               <div className={'feedback ' + (result.right || !showGiven ? 'good' : 'bad')} role="status" data-testid="feedback" ref={detailsRef}>
                 {showGiven && <p className="given">You wrote: {result.given}</p>}
+                {result.typed && <p className="given" data-testid="quiz-typed">You wrote: {result.typed}</p>}
                 {showAnswer && <AnswerBlock q={q} />}
                 {c.correction && <p className="answer-line" data-testid="quiz-correction">Correction: <b>{c.correction}</b></p>}
               </div>

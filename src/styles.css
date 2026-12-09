@@ -847,3 +847,12 @@ html.is-dark img { filter: invert(1) hue-rotate(180deg); }
 .scroll-hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 20; border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 800; font-size: 1.05rem; color: #fff; background: linear-gradient(180deg, #5B9BF0, #3B82DD); box-shadow: 0 8px 22px rgba(40, 80, 180, .4); }
 .scroll-hint.lift { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
 .scroll-hint:active { transform: translateX(-50%) scale(.97); }
+
+/* True/false with a correction: the "Type the right answer" window */
+.fix-back { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(30, 24, 80, .45); }
+.fix-sheet { width: 100%; max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 22px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); border-radius: 28px 28px 0 0; background: var(--bg-sky1, #F4F0FF); box-shadow: 0 -10px 30px rgba(30, 24, 80, .25); }
+.fix-sheet h2 { margin: 0; font-size: 1.35rem; }
+.fix-stmt { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+.fix-pair { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 18px; background: var(--glass); border: 1.5px solid rgba(255, 255, 255, .95); }
+.fix-pair span { font-size: .85rem; font-weight: 700; opacity: .7; }
+.fix-pair b { font-size: 1.25rem; overflow-wrap: anywhere; }

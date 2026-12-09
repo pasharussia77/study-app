@@ -122,11 +122,25 @@ try:
         for label in ['Start', 'Begin', 'Start quiz']:
             if pg.get_by_role('button', name=label).count(): btn(label).click(); break
         seen = False
-        for _ in range(8):
+        for _ in range(10):
             pg.wait_for_timeout(100)
+            if pg.get_by_test_id('intro-ok').count():
+                ok('Choose True or False' in pg.inner_text('[data-testid=fix-intro]') and 'underlined' in pg.inner_text('[data-testid=fix-intro]'), 'quiz: note before the true/false group')
+                pg.get_by_test_id('intro-ok').click(); pg.wait_for_timeout(100)
             body = text()
             if 'John Adams' in body:
                 btn('False', exact=True).click()
+                ok(pg.get_by_test_id('fix-sheet').count() == 1 and 'Type the right answer' in pg.inner_text('[data-testid=fix-sheet]'), 'fix: window opens after False')
+                ok(pg.get_by_test_id('fix-confirm').count() == 0, 'fix: no Confirm until something is typed')
+                pg.get_by_label('Your answer').fill('washington')
+                pg.get_by_test_id('fix-confirm').click()
+                ok(pg.get_by_label('Your answer').get_attribute('readonly') is not None, 'fix: field locked after Confirm')
+                ok(pg.get_by_test_id('fix-check').count() == 1 and pg.get_by_test_id('fix-correct').count() == 0, 'fix: answer not shown before Check')
+                pg.get_by_test_id('fix-check').click()
+                ok(pg.inner_text('[data-testid=fix-yours]') == 'washington' and 'Washington' in pg.inner_text('[data-testid=fix-correct]'), 'fix: both answers shown')
+                ok(pg.get_by_test_id('verdict').count() == 0, 'fix: no verdict yet')
+                pg.get_by_test_id('fix-done').click()
+                ok('Correct' in pg.inner_text('[data-testid=verdict]'), 'fix: typed answer judged right (case ignored)')
                 seen = pg.locator('[data-testid=quiz-correction]').count() == 1 and 'Washington' in pg.inner_text('[data-testid=quiz-correction]')
                 break
             opt = pg.locator('button.opt').first
@@ -503,6 +517,7 @@ try:
         shot('under-card')
         pg.go_back(); pg.go_back() if pg.get_by_role('button', name='Written quiz').count() == 0 else None
         btn('Written quiz').click(); btn('Start').click()
+        if pg.get_by_test_id('intro-ok').count(): pg.get_by_test_id('intro-ok').click()
         ok(pg.locator('[data-testid=question] u').count() == 1 and pg.locator('[data-testid=question] u').inner_text() == 'foreign', 'underline: the quiz question underlines the word')
         shot('under-quiz')
         pg.go_back(); pg.go_back() if pg.get_by_role('button', name='Flashcards').count() == 0 else None
