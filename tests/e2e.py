@@ -292,8 +292,10 @@ try:
         ok(pg.inner_text('[data-testid=kind]').lower() == 'select all that apply', 'flashcards: the label is above the card')
         ok('select all' not in pg.locator('[data-testid=card]').inner_text().lower() and 'tap to flip' not in pg.locator('[data-testid=card]').inner_text().lower(), 'flashcards: no label or hint on top of the card text')
         pg.locator('[data-testid=card]').click()
-        items = pg.locator('[data-testid=ans-list] li').all_inner_texts()
-        ok(len(items) == 3 and 'D\nFair trial' in items and not any(i.startswith('C\n') for i in items), 'flashcards: select all back is one answer per line (' + str(items) + ')')
+        rows = pg.locator('[data-testid=back-choices] li').all_inner_texts()
+        right = pg.locator('[data-testid=back-choices] li[data-right=true]').all_inner_texts()
+        ok(len(rows) == 5 and len(right) == 4, 'flashcards: select all back shows every choice (' + str(rows) + ')')
+        ok(any('Fair trial' in r for r in right) and not any(r.startswith('C.') for r in right), 'flashcards: select all back marks only the right ones green (' + str(right) + ')')
 
         # 0.17: steady text size, left-aligned; the hint sits beside the label; the short answer list does not scroll.
         ok(pg.locator('.kindrow .flip-hint').count() == 1 and 'flip' in pg.inner_text('.kindrow').lower(), 'flashcards: Tap to flip sits beside the label')

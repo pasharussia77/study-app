@@ -90,7 +90,7 @@ export function cardFaces(c, first) {
   if (c.type === 'tf') return { fl: 'true or false?', ft: withNumber(c, c.prompt), bl: 'answer', bt: c.correction ? `${c.answer} (correct: ${c.correction})` : c.answer, extra: null };
   const L = LETTER;
   const lettered = c.choices.map((x, i) => `${L(i)}. ${x}`);
-  if (c.type === 'multi') return { fl: 'select all that apply', ft: withNumber(c, c.prompt), bl: 'answers', bt: c.answers.map((t) => `${L(c.choices.indexOf(t))}. ${t}`).join('\n'), extra: lettered, list: c.answers.map((t) => ({ k: L(c.choices.indexOf(t)), text: t })) };
+  if (c.type === 'multi') return { mc: true, fl: 'select all that apply', ft: withNumber(c, c.prompt), bl: 'answers', bt: c.answers.map((t) => `${L(c.choices.indexOf(t))}. ${t}`).join('\n'), extra: lettered, list: c.answers.map((t) => ({ k: L(c.choices.indexOf(t)), text: t })) };
   if (c.type === 'order') return { fl: 'put in order', ft: withNumber(c, c.prompt), bl: 'correct order', bt: c.sequence.map((t, i) => `${i + 1}. ${t}`).join('\n'), extra: lettered, // the answers stay where they are on the front (A, B, C...); each one just gets its number
     list: c.choices.map((t, i) => ({ k: String(c.sequence.indexOf(t) + 1), text: `${L(i)}. ${t}`, dot: true })) };
   const idx = c.choices.findIndex((x) => x === c.answer);

@@ -12,11 +12,11 @@ import { useOverlay, back } from './nav.js';
 import { FitBody } from './Scroller.jsx';
 
 // The choices of a multiple-choice card. Six or more: long ones full width, short ones side by side (each keeps its letter). The right one is green on the back.
-function ChoiceList({ choices, answer }) {
+function ChoiceList({ choices, answers }) {
   const a = arrangeChoices(choices);
-  const isRight = (t) => answer != null && normalize(t) === normalize(answer);
+  const isRight = (t) => !!answers && answers.some((x) => normalize(t) === normalize(x));
   return (
-    <ul className={'face-choices' + (a.wide ? ' grid2' : '')} data-testid={answer != null ? 'back-choices' : 'front-choices'}>
+    <ul className={'face-choices' + (a.wide ? ' grid2' : '')} data-testid={answers ? 'back-choices' : 'front-choices'}>
       {a.options.map((t) => {
         const k = choices.indexOf(t);
         const text = `${String.fromCharCode(65 + k)}. ${t}`; // the letter stays, as on the page
@@ -108,7 +108,7 @@ export default function Flashcards({ cards, code, projectId, onExit }) {
         <span className="face face-back" aria-hidden={!flipped}>
           <FitBody key={'b' + deck[i].key + i} hasList={!!f.list} dep={i}>
             {f.mc
-              ? <><span className="sr">{f.bt}</span><ChoiceList choices={deck[i].choices} answer={deck[i].answer} /></>
+              ? <><span className="sr">{f.bt}</span><ChoiceList choices={deck[i].choices} answers={deck[i].type === 'multi' ? deck[i].answers : [deck[i].answer]} /></>
               : f.list
               ? <ul className="ans-list" data-testid="ans-list">{f.list.map((x, n) => <li key={n}><span className={'k' + (x.k.length > 3 ? ' wide' : '') + (x.dot ? ' dot' : '')}>{x.k}</span><span className="t">{x.text}</span></li>)}</ul>
               : <b>{f.bt}</b>}
