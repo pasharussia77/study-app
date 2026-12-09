@@ -282,6 +282,20 @@ public class MainActivity extends Activity {
             return "APK build " + build + " | last file pick: " + lastPick;
         }
         @JavascriptInterface
+        public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, title);
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(send, title));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Could not open the share menu", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface
         public void saveFile(String name, String mime, String b64) {
             new Thread(() -> {
                 try {

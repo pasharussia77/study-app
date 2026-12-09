@@ -89,6 +89,13 @@ export async function copyText(text) {
 }
 
 export async function shareLink(title, text, url) {
+  // Inside the Android app the browser share menu does not exist, so the app's own bridge opens the phone's share menu.
+  try {
+    if (typeof window !== 'undefined' && window.StudyBuddyApp && typeof window.StudyBuddyApp.shareText === 'function') {
+      window.StudyBuddyApp.shareText(title, text + '\n' + url);
+      return 'shared';
+    }
+  } catch {}
   if (navigator.share) { try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; } }
   return (await copyText(url)) ? 'copied' : 'failed';
 }
